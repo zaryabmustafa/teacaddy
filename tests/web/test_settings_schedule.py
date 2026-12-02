@@ -97,3 +97,16 @@ def test_test_connection_uses_typed_values_and_saves_nothing(auth_client, tmp_pa
     assert "typed-token-xyz" not in body                       # never echoed back
     assert 'value="https://new.example"' in body               # typed URL kept in the form
     assert env_file.read_text(encoding="utf-8") == "GITEA_URL=https://old.example\n"
+
+
+def test_compose_values_are_shown_locked(auth_client, tmp_path, monkeypatch):
+    """A value set under compose environment: (not in the file) can't be edited:
+    compose wins over env_file, so a saved value would never apply."""
+    env_file = tmp_path / ".env"
+    env_file.write_text("GITEA_URL=https://git.example\n", encoding="utf-8")
+    monkeypatch.setattr("web.app.ENV_FILE", str(env_file))
+    monkeypatch.setenv("GITEA_TOKEN", "from-compose-123")
+    body = auth_client.get("/settings").get_data(as_text=True)
+    assert "From compose" in body
+    assert 'name="env_GITEA_TOKEN"' not in body and "from-compose-123" not in body
+    assert 'name="env_GITEA_URL"' in body

@@ -3,8 +3,10 @@
 {% macro field(key, label, help, type='text', attrs='') %}
   {% set r = rows[key] %}
   <div class="field">
-    <label class="lb" for="e-{{ key }}">{{ label }}{% if r.pending %} <span class="tag diff">Restart needed</span>{% endif %}</label>
-    {% if writable %}
+    <label class="lb" for="e-{{ key }}">{{ label }}{% if r.pending %} <span class="tag diff">Restart needed</span>{% elif r.compose %} <span class="tag" title="Set under environment: in the compose file. Change it there.">From compose</span>{% endif %}</label>
+    {% if r.compose %}
+      <span class="mono" id="e-{{ key }}">{{ r.display }}</span>
+    {% elif writable %}
       <input class="text" id="e-{{ key }}" name="env_{{ key }}" type="{{ 'password' if r.secret else type }}"
              value="{{ typed.get(key, '' if r.secret else r.file_value) }}"
              placeholder="{{ ('Saved, hidden. Type to replace' if r.file_value else 'Not set') if r.secret else (r.display or 'Not set') }}"
