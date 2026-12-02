@@ -7,7 +7,7 @@ related_targets: ["web/templates/base.html","web/templates/runs.html","web/templ
 
 # Backup panel
 
-Scope: the cron-bot web panel, now a single-job Gitea backup console. Visitor mode: Operate. Audience: the repo owner plus one or two teammates, on a laptop over Tailscale, after a Discord alert or before maintenance. Task: did last night's backup run, which repos failed, what does the log say, run it again. Constraints: runs cannot be cancelled; env edits need a restart; per-repo data needs the job to write a per-run summary (not built yet).
+Scope: the Teacaddy web panel, a single-job Gitea backup console. Visitor mode: Operate. Audience: the repo owner plus one or two teammates, on a laptop over Tailscale, after a Discord alert or before maintenance. Task: did last night's backup run, which repos failed, what does the log say, run it again. Constraints: runs cannot be cancelled; env edits need a restart; per-repo data needs the job to write a per-run summary (not built yet).
 
 ## Direction contract
 

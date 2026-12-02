@@ -6,9 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Teacaddy: nightly backups of every Gitea repository, plus a small Flask
 panel, in one long-lived Docker container. `main.py` schedules `backup.main`
-(daily 01:00 UTC by default) with APScheduler. This repo used to be cron-bot
-and ran other jobs; they moved to Pulse on 2026-12-02 and were deleted (see
-git history before that date).
+(daily 01:00 by default) with APScheduler. Open source (MIT); see
+README.md, CONTRIBUTING.md and SECURITY.md for the public-facing rules.
 
 ## Commands
 
@@ -31,9 +30,9 @@ docker build -t teacaddy:local .
   `state/repos-summary.json` for the panel; Discord report + `HC_REPOS_URL`
   ping. One repo failing never aborts the run; Gitea itself unreachable raises
   (never `sys.exit`, which would bypass the run recorder).
-- `shared/last_run.py`: per-run state JSON in `state/<job>/`. **Pulse reads
-  `state/repos-backup-daily/*.json`**: keep `JOB_NAME` (`web/config.py`) and the
-  JSON shape stable.
+- `shared/last_run.py`: per-run state JSON in `state/<job>/`. External tools
+  (the maintainer's dashboard among them) read `state/repos-backup-daily/*.json`:
+  keep `JOB_NAME` (`web/config.py`) and the JSON shape stable.
 - `shared/run_log.py`: per-run log capture via a thread-filtered ROOT handler.
 
 ### Web panel (`web/`)
@@ -52,11 +51,14 @@ and never shown or edited by the panel.
 - Visual system: `DESIGN.md` (+ `.impeccable/design.json`); brand in `brand/`
   and `design/brand.html`. Keep templates and `web/static/style.css` in line.
 
-## Deploy
+## Release and deploy
 
-CI (`.github/workflows/docker-build-push.yml`) pushes
-`ghcr.io/zaryabmustafa/teacaddy` on `main`, then SSHes to the Unraid host
-(Vault) and force-updates the stack in
-`/boot/config/plugins/compose.manager/projects/teacaddy`. The image is
-`python:3.11-slim-bookworm` + git + git-lfs + tini. Host appdata stays at
-`/mnt/cache/appdata/cron-bot/` because Pulse reads `state/` there.
+- `ci.yml` runs pytest; `image.yml` builds amd64 + arm64 images: `:edge` from
+  main, `:X.Y.Z`, `:X.Y` and `:latest` from `v*` tags.
+- `deploy.yml` is the maintainer's own optional deploy (Tailscale + SSH +
+  `docker compose pull`), off unless the repo variable `DEPLOY_ENABLED` is
+  `true`. Never put host names or paths in the repo; they live in Actions
+  variables and secrets.
+- Rulesets are kept in `.github/rulesets/` and applied through the API.
+- `assets/readme/make_banner.py` and `capture.py` regenerate the README art.
+- Never print or log `GITEA_TOKEN`; pass error text through `backup.redact()`.

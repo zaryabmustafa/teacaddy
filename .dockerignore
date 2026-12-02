@@ -41,11 +41,15 @@ config
 # Deploy config, not runtime code. The container is one service inside this
 # stack; baking the stack definition into its own image only creates a stale
 # second copy to confuse whoever finds it.
-docker-compose.yml
-docker-compose.*.yml
+compose.yml
+assets
 
 # Build artifacts
 build
 dist
 *.egg-info
 brand
+CONTRIBUTING.md
+SECURITY.md
+CODE_OF_CONDUCT.md
+.gitattributes

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 import yaml
 from apscheduler.triggers.cron import CronTrigger
 
-# Pulse reads state/<JOB_NAME>/*.json: never rename.
+# External tools read state/<JOB_NAME>/*.json: never rename.
 JOB_NAME = "repos-backup-daily"
 DISPLAY_NAME = "Nightly backup"
 DEFAULT_SCHEDULE = "0 1 * * *"

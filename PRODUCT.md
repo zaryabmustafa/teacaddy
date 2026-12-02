@@ -6,26 +6,26 @@ product
 
 ## Users
 
-A single operator (the repo owner) plus, occasionally, one or two teammates
-at Raven Games. They reach this panel from a browser over Tailscale, usually
-in one of two states:
+People who run their own Gitea: a homelab owner, or the one or two people
+who look after a small team's server. They reach the panel from a browser on
+their own network (a LAN, a tailnet or an SSH tunnel), usually in one of two
+states:
 
-1. **Something broke.** A Discord alert fired, or a report didn't land in
-   Pulse. They need to know which job failed, when, and what the log says,
-   in that order, fast.
-2. **A deliberate operation.** Forcing a backup before maintenance, changing a schedule, or flipping a config
-   value before a run.
+1. **Something broke.** A Discord alert or a health check fired. They need to
+   know which repository failed, when, and what the log says, in that order,
+   fast.
+2. **A deliberate operation.** Forcing a backup before maintenance, changing
+   the schedule, or changing a setting before a run.
 
 The job to be done: answer "did it run, did it work, and what happened?"
-without SSH-ing into an Unraid box and running `docker exec`.
+without a shell on the server.
 
 ## Product Purpose
 
-A web control panel for Teacaddy, which runs one job: nightly backups of
-every Gitea repository (about 60 repos, 5 archives each, on the Vault host).
-The other jobs moved to Pulse on 2026-12-02.
+Teacaddy backs up every repository on a Gitea server every night (tens to a
+few hundred repositories, five archives each) and serves a web panel for it.
 
-Today every operational question requires SSH. The panel makes job state,
+Without it, every operational question needs a shell on the server. The panel makes job state,
 run history, per-run logs, manual triggering, schedule changes, and
 environment configuration reachable from a browser.
 

@@ -181,7 +181,7 @@ var esc = function (s) {
   // Paint lines as text nodes only: log content is untrusted and never markup.
   function paint(text) {
     body.textContent = "";
-    var lines = text.split("\n");
+    var lines = text.split(/\r?\n/);
     lines.forEach(function (line, i) {
       var row = document.createElement("span");
       if (/\bERROR\b/.test(line)) row.className = "e";

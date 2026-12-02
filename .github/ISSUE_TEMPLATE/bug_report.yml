@@ -1,0 +1,64 @@
+name: Bug report
+description: A backup failed, the panel shows something wrong, or Teacaddy did something it shouldn't.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If an archive was deleted or overwritten when it shouldn't have been, say so in the title. Remove server names, repository names, URLs and tokens you don't want public from anything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - A backup run (scheduled or Run backup now)
+        - Repositories page / tape rack
+        - Run history and logs
+        - Schedule or pause
+        - Environment page
+        - Sign-in
+        - Installing or starting the container
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: What does the run log say?
+      description: Run history in the panel, or logs/repos.log in the container. Tokens are redacted in the log, but check before pasting.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Teacaddy version
+      description: The image tag (ghcr.io/zaryabmustafa/teacaddy:...), or the commit if you built it yourself.
+      placeholder: v1.0.0
+    validations:
+      required: true
+  - type: input
+    id: gitea
+    attributes:
+      label: Gitea version
+      placeholder: 1.24.3
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Host and browser
+      placeholder: Debian 12, Docker 28 / Firefox 140
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...

@@ -81,3 +81,30 @@ def test_missing_gitea_settings_fail_clearly(monkeypatch):
     monkeypatch.setattr(app, "GITEA_TOKEN", "")
     with pytest.raises(RuntimeError, match="GITEA_TOKEN"):
         app.main()
+
+
+def test_credentials_never_reach_logs_summary_or_report(isolated_state, caplog):
+    """A failed git command repeats its clone URL, which carries user:token@."""
+    import json
+    import subprocess
+
+    url = "https://backup-bot:token@git.example/acme/leaky.git"
+    err = subprocess.CalledProcessError(128, ["git", "clone", "--branch", "main", url, "/x"])
+    with patch.object(app, "get_all_repos", return_value=[_repo("acme/leaky")]), \
+         patch.object(app, "get_last_commit_timestamp", return_value="2026-05-01T00:00:00+00:00"), \
+         patch.object(app, "backup_repo", side_effect=err), \
+         patch.object(app, "send_discord_report") as report, \
+         patch.object(app, "ping_healthcheck"), \
+         patch("backup.os.makedirs"), patch("backup.os.listdir", return_value=[]):
+        app.main()
+
+    failed = report.call_args.args[4] if len(report.call_args.args) > 4 else report.call_args.kwargs["failed_backups"]
+    summary = (isolated_state / "repos-summary.json").read_text()
+    for text in (failed[0]["error"], summary, caplog.text):
+        assert "token" not in text.replace('"token"', "")
+    assert "https://***@git.example/acme/leaky.git" in failed[0]["error"]
+    assert json.loads(summary)["repos"][0]["status"] == "err"
+
+
+def test_redact_hides_token_even_without_url():
+    assert app.redact("auth failed for token") == "auth failed for ***"

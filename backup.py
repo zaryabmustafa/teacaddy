@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import os
+import re
+
 import requests
 from shared.logger import get_logger
 from typing import Optional, List, Tuple
@@ -191,6 +193,16 @@ def enforce_retention(repo_backup_path: str, retention: int) -> None:
         logger.error(f"Failed to enforce retention on {repo_backup_path}: {e}")
 
 
+def redact(text: str) -> str:
+    """Strip credentials from text bound for logs, the panel or Discord.
+
+    Clone URLs carry `user:token@`, and a failed git command repeats its
+    arguments in the exception message.
+    """
+    text = re.sub(r"(https?://)[^/@\s]+@", r"\1***@", str(text))
+    return text.replace(GITEA_TOKEN, "***") if GITEA_TOKEN else text
+
+
 def _clone_fresh(repo_dir: str, repo_url: str, branch: str) -> None:
     """Remove any existing repo_dir and clone the branch from scratch."""
     if os.path.isdir(repo_dir):
@@ -207,7 +219,7 @@ def sync_repo(repo_dir: str, repo_url: str, branch: str) -> None:
     and re-cloned instead of aborting the whole backup run.
     """
     if not os.path.isdir(os.path.join(repo_dir, ".git")):
-        logger.info(f'Cloning {repo_url} to {repo_dir}')
+        logger.info(f'Cloning {redact(repo_url)} to {repo_dir}')
         _clone_fresh(repo_dir, repo_url, branch)
         return
 
@@ -220,7 +232,7 @@ def sync_repo(repo_dir: str, repo_url: str, branch: str) -> None:
         subprocess.run(["git", "-C", repo_dir, "reset", "--hard", f"origin/{branch}"], check=True)
     except subprocess.CalledProcessError as e:
         logger.warning(
-            f"Update failed for {repo_dir} ({e}); local repo is likely corrupt — re-cloning fresh."
+            f"Update failed for {repo_dir} ({redact(e)}); local repo is likely corrupt — re-cloning fresh."
         )
         _clone_fresh(repo_dir, repo_url, branch)
 
@@ -361,9 +373,10 @@ def main():
 
             enforce_retention(repo_path, RETENTION_COUNT)
         except Exception as e:
-            logger.error(f"[{full_name}] Backup failed: {e}")
-            failed_backups.append({"name": full_name, "error": str(e)})
-            row.update(status="err", error=str(e))
+            error = redact(e)
+            logger.error(f"[{full_name}] Backup failed: {error}")
+            failed_backups.append({"name": full_name, "error": error})
+            row.update(status="err", error=error)
         row["archives"] = list_archives(repo_path)
 
     if failed_backups:
