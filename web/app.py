@@ -14,7 +14,8 @@ from flask import (Flask, abort, current_app, flash, jsonify, redirect,
 
 from shared import last_run
 from shared.last_run import active_run, list_runs, read_run_log
-from web.config import load_job, local_tz, next_fires, save_override, validate_cron
+from web.config import (WEEKDAYS, build_cron, describe_schedule, load_job, local_tz,
+                        next_fires, save_override, schedule_parts, validate_cron)
 from web.envfile import EDITABLE, env_view, load_env, save_env
 from web.runner import JobRunner
 
@@ -201,6 +202,43 @@ def tz_label() -> str:
     return name if name.isalpha() else str(local_tz())
 
 
+def check_gitea(url: str, username: str, token: str) -> tuple[bool, str]:
+    """Ask Gitea whether this URL and token can list repositories.
+
+    Uses only the repository API (the token needs nothing else) and never
+    returns the token in its message.
+    """
+    import requests
+
+    url = (url or "").strip().rstrip("/")
+    if not url.startswith(("http://", "https://")):
+        return False, "Enter the server URL, starting with https:// (or http://)."
+    if not token:
+        return False, "Enter a token. In Gitea: Settings, then Applications, with Repository: Read."
+    try:
+        resp = requests.get(f"{url}/api/v1/repos/search", params={"limit": 1},
+                            headers={"Authorization": f"token {token}", "Accept": "application/json"},
+                            timeout=10)
+    except requests.exceptions.SSLError:
+        return False, f"Reached {urlsplit(url).netloc}, but its HTTPS certificate was rejected."
+    except requests.exceptions.RequestException:
+        return False, f"Can't reach {urlsplit(url).netloc}. Check the URL, and that this server can reach it."
+    if resp.status_code in (401, 403):
+        return False, "Gitea rejected the token. Check it, and that it has Repository: Read."
+    if resp.status_code == 404:
+        return False, "No Gitea API at that URL. Use the address you open Gitea at, without /api."
+    if not resp.ok:
+        return False, f"Gitea answered {resp.status_code}. Try again, or check the server's logs."
+    try:
+        resp.json()
+    except ValueError:
+        return False, "That URL answered, but not like Gitea. Check the address."
+    total = resp.headers.get("X-Total-Count", "")
+    seen = f"{total} repositories visible" if total.isdigit() else "repositories visible"
+    who = f" as {username}" if username else ""
+    return True, f"Connected to {urlsplit(url).netloc}{who}: {seen}."
+
+
 def _fmt_bytes(n: float) -> str:
     for unit in ("B", "KB", "MB", "GB"):
         if n < 1024:
@@ -342,7 +380,8 @@ def create_app(scheduler=None) -> Flask:
         job = load_job()
         return render_template(
             "schedule.html", job=job, fires=next_fires(job["schedule"]) if job["enabled"] else [],
-            next_fire=_next_fire(scheduler, job),
+            next_fire=_next_fire(scheduler, job), parts=schedule_parts(job["schedule"]),
+            summary=describe_schedule(job["schedule"]), weekdays=WEEKDAYS,
         )
 
     @app.post("/run")
@@ -372,7 +411,13 @@ def create_app(scheduler=None) -> Flask:
     def set_schedule():
         name = load_job()["name"]
         back = _back(url_for("schedule_page"))
-        schedule = request.form.get("schedule", "")
+        mode = request.form.get("mode", "custom")
+        try:
+            schedule = build_cron(mode, request.form.get("time", ""), request.form.get("weekday", ""),
+                                  request.form.get("schedule", ""))
+        except ValueError as exc:
+            flash(str(exc), "error")
+            return redirect(back)
         ok, reason = validate_cron(schedule)
         if not ok:
             flash(reason, "error")
@@ -388,7 +433,7 @@ def create_app(scheduler=None) -> Flask:
             except Exception as exc:
                 flash(f"Saved, but live reschedule failed: {exc}", "error")
                 return redirect(back)
-        flash("Schedule saved.", "ok")
+        flash(f"Schedule saved: {describe_schedule(schedule).lower()}.", "ok")
         return redirect(back)
 
     @app.post("/toggle")
@@ -422,16 +467,34 @@ def create_app(scheduler=None) -> Flask:
             "running": runner.is_running(name),
         })
 
+    @app.get("/settings")
     @app.get("/env")
     @login_required
     def env_page():
+        return _settings_view()
+
+    def _settings_view(test=None, typed=None):
         _, writable = load_env(ENV_FILE)
         rows = env_view(ENV_FILE)
         return render_template(
-            "env.html", rows=rows, writable=writable, env_path=ENV_FILE,
+            "settings.html", rows={r["key"]: r for r in rows},
+            other=[r for r in rows if not r["editable"]],
+            writable=writable, env_path=ENV_FILE, test=test, typed=typed or {},
             pending=sum(1 for r in rows if r["pending"]),
         )
 
+    @app.post("/settings/test-gitea")
+    @login_required
+    def test_gitea():
+        """Check the typed (else saved) Gitea settings without saving them."""
+        saved, _ = load_env(ENV_FILE)
+        pick = lambda key: (request.form.get(f"env_{key}") or saved.get(key) or os.environ.get(key, ""))
+        ok, message = check_gitea(pick("GITEA_URL"), pick("GITEA_USERNAME"), pick("GITEA_TOKEN"))
+        typed = {k[4:]: v for k, v in request.form.items()
+                 if k.startswith("env_") and k[4:] in EDITABLE and "TOKEN" not in k and "WEBHOOK" not in k}
+        return _settings_view(test={"ok": ok, "message": message}, typed=typed)
+
+    @app.post("/settings")
     @app.post("/env")
     @login_required
     def env_save():

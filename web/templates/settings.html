@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Settings · Teacaddy{% endblock %}
+{% macro field(key, label, help, type='text', attrs='') %}
+  {% set r = rows[key] %}
+  <div class="field">
+    <label class="lb" for="e-{{ key }}">{{ label }}{% if r.pending %} <span class="tag diff">Restart needed</span>{% endif %}</label>
+    {% if writable %}
+      <input class="text" id="e-{{ key }}" name="env_{{ key }}" type="{{ 'password' if r.secret else type }}"
+             value="{{ typed.get(key, '' if r.secret else r.file_value) }}"
+             placeholder="{{ ('Saved, hidden. Type to replace' if r.file_value else 'Not set') if r.secret else (r.display or 'Not set') }}"
+             autocomplete="off" spellcheck="false" {{ attrs|safe }}>
+    {% else %}
+      <span class="mono" id="e-{{ key }}">{{ r.display or 'Not set' }}</span>
+    {% endif %}
+    <p class="hint">{{ help }}</p>
+  </div>
+{% endmacro %}
+{% block content %}
+<form class="settings" method="post" action="{{ url_for('env_save') }}">
+  <div class="head">
+    <div><h1>Settings</h1><p>Saved to <code>{{ env_path }}</code>. Changes apply after the container restarts.</p></div>
+    <div class="sp"></div>
+    {% if writable %}<button class="btn pri" type="submit">Save changes</button>{% endif %}
+  </div>
+
+  {% if not writable %}
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span><b>Read-only.</b> The container has no <code>{{ env_path }}</code> yet, so values below are the live process environment. Mount the config folder to edit them here.</span></div>
+  {% elif pending %}
+  <div class="note"><svg class="i"><use href="#i-info"/></svg><span><b>{{ pending }} saved change{{ '' if pending == 1 else 's' }}</b> not live yet. Restart the container to apply.</span></div>
+  {% endif %}
+
+  <section class="group" aria-labelledby="g-gitea">
+    <div class="group-head">
+      <h2 id="g-gitea">Gitea</h2>
+      <span class="state state-{{ gitea.state }}"><svg class="i" aria-hidden="true"><use href="#{{ {'ok': 'i-ok', 'err': 'i-x', 'wait': 'i-dot'}.get(gitea.state, 'i-alert') }}"/></svg>{{ gitea.word }}</span>
+    </div>
+    <p class="group-desc">The server to back up, and a token that can read its repositories. Create one in Gitea under Settings, then Applications, with <b>Repository: Read</b>.</p>
+    {{ field('GITEA_URL', 'Server URL', 'The address you open Gitea at, e.g. https://git.example.com.', 'url') }}
+    {{ field('GITEA_USERNAME', 'Username', 'The user the token belongs to.') }}
+    {{ field('GITEA_TOKEN', 'Access token', 'Only repositories this user can see are backed up. An admin, or a user in every organization, sees them all.') }}
+    {% if writable %}
+    <div class="test-row">
+      <button class="btn" type="submit" formaction="{{ url_for('test_gitea') }}" formnovalidate><svg class="i" aria-hidden="true"><use href="#i-server"/></svg>Test connection</button>
+      {% if test %}
+        <p class="test {{ 'ok' if test.ok else 'err' }}" role="status"><svg class="i" aria-hidden="true"><use href="#{{ 'i-ok' if test.ok else 'i-x' }}"/></svg>{{ test.message }}</p>
+      {% else %}
+        <p class="hint">Checks what's typed above (or what's saved) against Gitea. Nothing is saved.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="group" aria-labelledby="g-backups">
+    <div class="group-head"><h2 id="g-backups">Backups</h2></div>
+    {{ field('KEEP_ARCHIVES', 'Archives kept per repository', 'The newest are kept; older ones are removed after each successful backup.', 'number', 'min="1" max="100" inputmode="numeric"') }}
+    <p class="group-desc">When backups run is set on the <a href="{{ url_for('schedule_page') }}">Schedule</a> page. Archives are written to <code>{{ backup_dir }}</code>.</p>
+  </section>
+
+  <section class="group" aria-labelledby="g-notify">
+    <div class="group-head"><h2 id="g-notify">Notifications</h2><span class="opt">Optional</span></div>
+    {{ field('DISCORD_WEBHOOK_URL', 'Discord webhook', 'Posts a report after every run: what was backed up, skipped and failed.', 'url') }}
+    {{ field('HC_REPOS_URL', 'Health check URL', 'Pinged after every run, e.g. a healthchecks.io check, so you hear when a night is missed.', 'url') }}
+  </section>
+
+  {% if other %}
+  <details class="group container-env">
+    <summary><span class="group-title">Container</span><span class="opt">{{ other|length }} read-only</span></summary>
+    <p class="group-desc">Set in the compose file, so they can't be changed here. The panel's own password and session key are never shown.</p>
+    <dl class="kv">{% for r in other %}<dt>{{ r.key }}</dt><dd>{{ r.display or '—' }}</dd>{% endfor %}</dl>
+  </details>
+  {% endif %}
+
+  {% if writable %}<div class="form-end"><button class="btn pri" type="submit">Save changes</button><span class="hint">Then restart the container to apply.</span></div>{% endif %}
+</form>
+{% endblock %}

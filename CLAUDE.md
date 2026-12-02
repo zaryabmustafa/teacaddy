@@ -46,7 +46,8 @@ and never shown or edited by the panel.
   Edits need a restart because the job binds env vars at import.
 - `web/runner.py`: manual runs on a daemon thread through `record_wrapper`.
 - Pages: `/` (tape rack from `state/repos-summary.json`), `/runs`, `/schedule`,
-  `/env`; actions `POST /run`, `/schedule`, `/toggle`. Form posts return to a
+  `/settings` (`/env` kept as an alias); actions `POST /run`, `/schedule`,
+  `/toggle`, `/settings/test-gitea` (checks, never saves). Form posts return to a
   same-site `next`.
 - Visual system: `DESIGN.md` (+ `.impeccable/design.json`); brand in `brand/`
   and `design/brand.html`. Keep templates and `web/static/style.css` in line.

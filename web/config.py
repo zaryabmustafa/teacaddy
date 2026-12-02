@@ -57,6 +57,58 @@ def load_job(overrides_path: str = None) -> dict:
     }
 
 
+WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
+
+def schedule_parts(expr: str) -> dict:
+    """Read a cron back into the Schedule page's presets.
+
+    "M H * * *" is daily, "M H * * D" (one weekday) is weekly, anything else
+    is custom. Minutes and hours must be plain numbers for a preset.
+    """
+    fields = (expr or "").split()
+    if len(fields) == 5 and fields[0].isdigit() and fields[1].isdigit() and fields[2:4] == ["*", "*"]:
+        minute, hour = int(fields[0]), int(fields[1])
+        if minute < 60 and hour < 24:
+            time = f"{hour:02d}:{minute:02d}"
+            if fields[4] == "*":
+                return {"mode": "daily", "time": time, "weekday": 1}
+            if fields[4].isdigit() and int(fields[4]) <= 7:
+                return {"mode": "weekly", "time": time, "weekday": int(fields[4]) % 7}
+    return {"mode": "custom", "time": "01:00", "weekday": 1}
+
+
+def build_cron(mode: str, time: str = "", weekday: str = "", custom: str = "") -> str:
+    """The cron for a preset; custom passes through. Raises ValueError."""
+    if mode == "custom":
+        return (custom or "").strip()
+    try:
+        hour, minute = (int(x) for x in (time or "").split(":")[:2])
+    except ValueError:
+        raise ValueError("Choose a time") from None
+    if not (0 <= hour < 24 and 0 <= minute < 60):
+        raise ValueError("Choose a valid time")
+    if mode == "daily":
+        return f"{minute} {hour} * * *"
+    if mode == "weekly":
+        if not (weekday or "").isdigit() or not 0 <= int(weekday) <= 6:
+            raise ValueError("Choose a day of the week")
+        return f"{minute} {hour} * * {int(weekday)}"
+    raise ValueError("Choose daily, weekly or custom")
+
+
+def describe_schedule(expr: str) -> str:
+    """"Every day at 1:00 AM", "Every Monday at 9:30 PM", or the cron itself."""
+    parts = schedule_parts(expr)
+    if parts["mode"] == "custom":
+        return f"Custom schedule: {expr}"
+    hour, minute = (int(x) for x in parts["time"].split(":"))
+    at = f"{hour % 12 or 12}:{minute:02d} {'AM' if hour < 12 else 'PM'}"
+    if parts["mode"] == "daily":
+        return f"Every day at {at}"
+    return f"Every {WEEKDAYS[parts['weekday']]} at {at}"
+
+
 def validate_cron(expr) -> tuple[bool, str]:
     """Validate a 5-field cron expression using APScheduler's own parser.
 

@@ -38,7 +38,7 @@
     <a href="{{ url_for('dashboard') }}" {% if here == 'dashboard' %}aria-current="page"{% endif %}><svg class="i"><use href="#i-boxes"/></svg>Repositories{% if failed_count %}<span class="count" aria-label="{{ failed_count }} failed">{{ failed_count }}</span>{% endif %}</a>
     <a href="{{ url_for('runs_page') }}" {% if here == 'runs_page' %}aria-current="page"{% endif %}><svg class="i"><use href="#i-history"/></svg>Run history</a>
     <a href="{{ url_for('schedule_page') }}" {% if here == 'schedule_page' %}aria-current="page"{% endif %}><svg class="i"><use href="#i-clock"/></svg>Schedule</a>
-    <a href="{{ url_for('env_page') }}" {% if here == 'env_page' %}aria-current="page"{% endif %}><svg class="i"><use href="#i-key"/></svg>Environment</a>
+    <a href="{{ url_for('env_page') }}" {% if here == 'env_page' %}aria-current="page"{% endif %}><svg class="i"><use href="#i-key"/></svg>Settings</a>
   </nav>
   <div class="rail-foot">
     {% set g = gitea %}

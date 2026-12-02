@@ -1,26 +1,66 @@
 {% extends "base.html" %}
 {% block title %}Schedule · Teacaddy{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Schedule</h1><p>{{ job.display_name }} (<code>{{ job.name }}</code>). Times are {{ tz_label() }}.</p></div></div>
+<div class="head">
+  <div>
+    <h1>Schedule</h1>
+    <p class="sched-summary"><span>{{ summary }}, {{ tz_label() }}</span>
+      <span class="state state-{{ 'ok' if job.enabled else 'wait' }}"><svg class="i" aria-hidden="true"><use href="#{{ 'i-ok' if job.enabled else 'i-pause' }}"/></svg>{{ 'Active' if job.enabled else 'Paused' }}</span>
+    </p>
+  </div>
+  <div class="sp"></div>
+  <form method="post" action="{{ url_for('toggle_job') }}">
+    <input type="hidden" name="next" value="{{ url_for('schedule_page') }}">
+    <button class="btn {{ 'danger' if job.enabled }}" type="submit"><svg class="i"><use href="#{{ 'i-pause' if job.enabled else 'i-play' }}"/></svg>{{ 'Pause nightly backups' if job.enabled else 'Resume nightly backups' }}</button>
+  </form>
+</div>
+
 <div class="cols">
-  <form class="panel" method="post" action="{{ url_for('set_schedule') }}">
+  <form class="panel sched-form" method="post" action="{{ url_for('set_schedule') }}">
     <input type="hidden" name="next" value="{{ url_for('schedule_page') }}">
     <h2>When it runs</h2>
-    <label class="lb" for="cron">Cron expression, in {{ tz_label() }}</label>
-    <input class="text" id="cron" name="schedule" value="{{ job.schedule }}" spellcheck="false" autocomplete="off">
-    <p class="hint">Five fields: minute hour day month weekday.{% if job.overridden %} Default is <code>{{ job.default_schedule }}</code>.{% endif %}</p>
-    <div><button class="btn pri" type="submit">Save schedule</button></div>
+    <fieldset class="seg-radio">
+      <legend class="lb">Repeat</legend>
+      <div class="seg-options">
+      {% for m, label in (('daily', 'Every day'), ('weekly', 'Once a week'), ('custom', 'Custom')) %}
+        <input type="radio" id="m-{{ m }}" name="mode" value="{{ m }}" {% if parts.mode == m %}checked{% endif %}>
+        <label for="m-{{ m }}">{{ label }}</label>
+      {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="sched-row only-preset">
+      <div class="field only-weekly">
+        <label class="lb" for="weekday">Day</label>
+        <select class="text" id="weekday" name="weekday">
+          {% for d in weekdays %}<option value="{{ loop.index0 }}" {% if parts.weekday == loop.index0 %}selected{% endif %}>{{ d }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label class="lb" for="time">Time <span class="opt">{{ tz_label() }}</span></label>
+        <input class="text" type="time" id="time" name="time" value="{{ parts.time }}" step="60">
+      </div>
+    </div>
+
+    <div class="field only-custom">
+      <label class="lb" for="cron">Cron expression <span class="opt">{{ tz_label() }}</span></label>
+      <input class="text mono" id="cron" name="schedule" value="{{ job.schedule }}" spellcheck="false" autocomplete="off">
+      <p class="hint">Five fields: minute, hour, day of month, month, day of week. <code>0 1 * * *</code> is every day at 1:00 AM.</p>
+    </div>
+
+    <div class="form-end">
+      <button class="btn pri" type="submit">Save schedule</button>
+      {% if job.overridden %}<span class="hint">The default is every day at 1:00 AM.</span>{% endif %}
+    </div>
   </form>
+
   <div class="panel">
     <h2>Next five runs</h2>
-    {% if fires %}<ul class="fires">{% for f in fires %}<li><time datetime="{{ f.isoformat() }}">{{ f|stamp }}</time></li>{% endfor %}</ul>
-    {% else %}<p class="hint">None while nightly backups are paused.</p>{% endif %}
+    {% if fires %}
+      <ol class="fires">{% for f in fires %}<li><time datetime="{{ f.isoformat() }}"><b>{{ f|day }}</b><span>{{ f|clock }}</span></time></li>{% endfor %}</ol>
+    {% else %}
+      <p class="hint">None while nightly backups are paused. Run backup now still works.</p>
+    {% endif %}
   </div>
-  <form class="panel" method="post" action="{{ url_for('toggle_job') }}">
-    <input type="hidden" name="next" value="{{ url_for('schedule_page') }}">
-    <h2>{{ 'Pause' if job.enabled else 'Paused' }}</h2>
-    <p class="hint">{% if job.enabled %}Pausing stops nightly runs until you resume. Run backup now still works while paused.{% else %}Nightly runs are stopped. Run backup now still works.{% endif %}</p>
-    <div><button class="btn {{ 'danger' if job.enabled }}" type="submit"><svg class="i"><use href="#{{ 'i-pause' if job.enabled else 'i-play' }}"/></svg>{{ 'Pause nightly backups' if job.enabled else 'Resume nightly backups' }}</button></div>
-  </form>
 </div>
 {% endblock %}
