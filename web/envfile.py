@@ -131,6 +131,9 @@ def env_view(path: str) -> list[dict]:
             "pending": key in file_values and file_value != live_value,
             "display": MASK if secret else (file_value or live_value),
             "editable": key in EDITABLE,
+            # Set by the compose file's environment: and not in this file.
+            # Compose wins over env_file, so a value saved here would never apply.
+            "compose": key not in file_values and bool(live_value),
         })
     return rows
 
