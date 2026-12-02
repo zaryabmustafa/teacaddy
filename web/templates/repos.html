@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Repositories · Teacaddy{% endblock %}
+{% block content %}
+{% set n = rows|length %}
+<div class="head">
+  <div>
+    <h1>Repositories</h1>
+    <p>{{ job.display_name }} · <span class="num">{{ n }}</span> repos · <span class="num">{{ archive_count }}</span> archives · <span class="num">{{ disk|bytes }}</span> on disk</p>
+  </div>
+  <div class="sp"></div>
+  <form method="post" action="{{ url_for('toggle_job') }}">
+    <input type="hidden" name="next" value="{{ url_for('dashboard') }}">
+    <button class="btn" type="submit"><svg class="i"><use href="#{{ 'i-pause' if job.enabled else 'i-play' }}"/></svg>{{ 'Pause schedule' if job.enabled else 'Resume schedule' }}</button>
+  </form>
+  <button class="btn pri" id="runNow" type="button" {% if running %}disabled{% endif %}><svg class="i"><use href="#i-play"/></svg>{{ 'Running' if running else 'Run backup now' }}</button>
+</div>
+
+<form class="confirm" id="confirm" hidden role="alertdialog" aria-labelledby="cfText" method="post" action="{{ url_for('run_job') }}">
+  <input type="hidden" name="next" value="{{ url_for('dashboard') }}">
+  <span id="cfText"><b>Back up all {{ n or '' }} repos now?</b> It runs in the background and can't be cancelled once started.</span>
+  <div class="sp"></div>
+  <button class="btn" type="button" id="cfNo">Keep schedule</button>
+  <button class="btn pri" type="submit" id="cfYes"><svg class="i"><use href="#i-play"/></svg>Start backup</button>
+</form>
+
+<div class="facts">
+  <div><div class="k">Last run</div>
+    {% if last %}{% set s = last.started_at|ts %}{% set e = last.finished_at|ts %}
+    <div class="v"><time datetime="{{ last.started_at }}">{{ s.strftime('%H:%M') }}{% if e %} → {{ e.strftime('%H:%M') }}{% endif %}</time> <small>{{ s.strftime('%b ') ~ s.day }} · {{ last|duration }} · {{ last.trigger }}</small></div>
+    {% else %}<div class="v">—<small>No runs recorded yet</small></div>{% endif %}
+  </div>
+  <div><div class="k">Result</div>
+    {% if last and last.status == 'error' %}
+      <div class="v err">Run failed <small>{{ last.error }}</small></div>
+    {% elif has_summary %}
+      {% if counts.err %}<div class="v err">{{ counts.err }} failed <small>{{ counts.new }} new · {{ counts.ok }} unchanged</small></div>
+      {% else %}<div class="v">All backed up <small>{{ counts.new }} new · {{ counts.ok }} unchanged</small></div>{% endif %}
+    {% else %}<div class="v">—<small>Waiting for the first run</small></div>{% endif %}
+  </div>
+  <div><div class="k">Next run</div>
+    {% if not job.enabled %}<div class="v">Paused <small>Run backup now still works</small></div>
+    {% elif next_fire %}<div class="v"><time>{{ next_fire.strftime('%H:%M') }}</time> <small>{{ next_fire.strftime('%b ') ~ next_fire.day }} · UTC</small></div>
+    {% else %}<div class="v">—</div>{% endif %}
+  </div>
+  <div><div class="k">Last 90 runs</div>
+    {% set bad = nights|selectattr('status', 'equalto', 'error')|list %}
+    <div class="nights" role="img" aria-label="{{ nights|length }} of the last 90 runs recorded, {{ bad|length }} ended in an error">{% for _ in range(90 - nights|length) %}<i class="n"></i>{% endfor %}{% for r in nights %}<i class="{{ 'f' if r.status == 'error' }}" title="{{ r.started_at[:16]|replace('T', ' ') }} {{ r.status }}"></i>{% endfor %}</div>
+    {% if nights %}<div class="nights-legend"><span>{{ nights[0].started_at[5:10] }}</span><span>{{ bad|length }} run error{{ "" if bad|length == 1 else "s" }}</span><span>{{ nights[-1].started_at[5:10] }}</span></div>{% endif %}
+  </div>
+</div>
+
+{% if running %}
+<div class="running" role="status" style="display:flex"><svg class="i" style="color:var(--run)"><use href="#i-clock"/></svg><span><b>Backup running.</b> It can't be cancelled here.</span><div class="sp"></div><a href="{{ url_for('runs_page') }}">Watch live log</a></div>
+{% elif failed %}
+<div class="alert" role="alert">
+  <svg class="i"><use href="#i-alert"/></svg>
+  <div>
+    {% if failed|length == 1 %}{% set f = failed[0] %}
+      <b>{{ f.owner }}/{{ f.name }} failed.</b> {{ f.error }}.
+      {% if f.archives %}Its last good archive, <code>{{ f.archives[0].name }}</code>, is intact;{% else %}It has no earlier archive;{% endif %}
+      the other {{ n - 1 }} repos are backed up.
+    {% else %}
+      <b>{{ failed|length }} repos failed.</b> Their earlier archives are untouched; the other {{ n - failed|length }} repos are backed up.
+      <ul>{% for f in failed[:5] %}<li><b>{{ f.owner }}/{{ f.name }}</b>: {{ f.error }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+  <div class="sp"></div>
+  <a href="{{ url_for('runs_page') }}">Open run log</a>
+</div>
+{% endif %}
+
+{% if has_summary %}
+<div class="wallhead">
+  <h2>Tape rack</h2>
+  <div class="seg" role="group" aria-label="View"><button type="button" aria-pressed="true" data-view="rack">Rack</button><button type="button" aria-pressed="false" data-view="table">Table</button></div>
+  <div class="chips" role="group" aria-label="Show"><button type="button" class="chip" aria-pressed="true" data-f="all">All {{ n }}</button><button type="button" class="chip" aria-pressed="false" data-f="tonight">Changed last run {{ counts.new + counts.err }}</button><button type="button" class="chip" aria-pressed="false" data-f="err">Failed {{ counts.err }}</button></div>
+  <div class="sp"></div>
+  <label class="filter"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Filter repos" aria-label="Filter repos"></label>
+</div>
+<div class="rack" id="wall"></div>
+<div id="tablewrap" hidden></div>
+<nav class="pager" id="pager" aria-label="Repository pages"></nav>
+<script type="application/json" id="repoData">{{ {'rows': rows, 'retention': retention}|tojson }}</script>
+{% else %}
+<div class="blank"><b>No backup summary yet</b><span>The rack fills in after the next backup run writes it. Run a backup now, or wait for {{ next_fire.strftime('%H:%M') if next_fire else 'the schedule' }}.</span></div>
+{% endif %}
+
+<aside class="drawer" id="drawer" role="dialog" aria-labelledby="dName" inert>
+  <button class="btn close" id="closeDrawer" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+  <div><span class="no" id="dNo"></span></div>
+  <h2 id="dName"></h2>
+  <div id="dStatus"></div>
+  <h3 style="font-size:14px">Retained archives</h3>
+  <div class="arch" id="dArch"></div>
+  <dl class="kv" id="dKv"></dl>
+</aside>
+{% endblock %}

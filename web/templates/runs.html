@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Run history · Teacaddy{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Run history</h1><p>{{ job.display_name }} · the last 90 runs are kept. Scheduled and manual runs share one log format.</p></div></div>
+<div class="split">
+  <div class="runs">
+    {% for run in runs %}
+    {% set s = run.started_at|ts %}
+    <a class="run" href="{{ url_for('runs_page', run=run.started_at) }}" aria-current="{{ 'true' if run.started_at == selected else 'false' }}">
+      <b class="mono" style="font-weight:500">{{ s.strftime('%b ') ~ s.day ~ s.strftime(' %H:%M') if s else run.started_at }}</b>
+      {% if run.status == 'success' %}<span class="st ok"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>Success</span>
+      {% else %}<span class="st err"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Failed</span>{% endif %}
+      <small>{{ run.trigger|capitalize }}{% if run|duration %} · {{ run|duration }}{% endif %}</small>
+    </a>
+    {% else %}
+    <div class="blank" style="border:0"><b>No runs recorded yet</b><span>The first run appears here when it starts.</span></div>
+    {% endfor %}
+  </div>
+  <div class="log">
+    <div class="logbar">
+      <b>{% if selected_run %}{{ selected_run.started_at[:16]|replace('T', ' ') }} · {{ selected_run.trigger }} · {{ 'failed' if selected_run.status == 'error' else 'success' }}{% elif running %}Running now{% else %}Log{% endif %}</b>
+      <div class="sp"></div>
+      <input id="logSearch" placeholder="Filter lines" aria-label="Filter log lines">
+    </div>
+    {# data-placeholder tells the tailer the body is filler text, not log
+       bytes, so it does not count it toward the read offset and silently
+       skip the first chunk of real output. #}
+<pre id="logBody" tabindex="0" role="log" aria-label="Run log" data-run="{{ selected or '' }}" data-placeholder="{{ 'true' if not log_text else 'false' }}" data-running="{{ 'true' if running else 'false' }}">{{ log_text or 'No log captured for this run.' }}</pre>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacaddy · brand</title>
+<link rel="icon" href="../brand/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rail:#23272b;--ground:#e9ebec;--face:#fff;--line:#d3d7da;--ink:#1f2326;--ink-2:#4f565c;--ink-3:#656c72;--brass:#b08a4a;--brass-ink:#7a5d2a;--brass-soft:#f4ecdd;--err:#c0392b;--ok:#2f7d6b;--run:#3d5a9e}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.55 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--ground)}
+::selection{background:var(--brass);color:#fff}
+header{background:var(--rail);color:#fff;padding:56px max(32px,calc(50vw - 520px)) 48px;display:grid;gap:18px}
+header .lock{display:flex;align-items:center;gap:18px}
+header h1{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1}
+header h1{font-weight:700}
+header p{color:#c9cdd0;max-width:62ch}
+main{max-width:1040px;margin:0 auto;padding:40px 32px 72px;display:grid;gap:44px}
+h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.lede{color:var(--ink-2);max-width:68ch;margin-bottom:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tile{background:var(--face);border:1px solid var(--line);border-radius:10px;padding:22px;display:grid;gap:12px;align-content:start}
+.tile.dark{background:var(--rail);border-color:var(--rail);color:#c9cdd0}
+.tile small{color:var(--ink-3);font-size:12.5px}
+.tile.dark small{color:#9aa0a5}
+.sizes{display:flex;align-items:end;gap:22px;flex-wrap:wrap}
+.sizes figure{display:grid;gap:6px;justify-items:center;font:12.5px "JetBrains Mono",monospace;color:var(--ink-3)}
+.word{font-size:30px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.dark .word{color:#fff}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sw div{border-radius:8px;overflow:hidden;border:1px solid var(--line);background:var(--face)}
+.sw i{display:block;height:64px}
+.sw p{padding:8px 10px;font-size:13px;line-height:1.35}
+.sw code{font:12.5px "JetBrains Mono",monospace;color:var(--ink-3)}
+table{width:100%;border-collapse:collapse;background:var(--face);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+td,th{padding:10px 14px;border-bottom:1px solid #e3e6e8;text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--ink-3);font-weight:600;background:#f4f5f6}
+td code{font:13px "JetBrains Mono",monospace}
+.do{color:var(--ok);font-weight:600}.dont{color:var(--err);font-weight:600}
+ul{padding-left:18px;display:grid;gap:4px}
+.plate{font:600 14px "JetBrains Mono",monospace;color:var(--brass-ink);background:var(--brass-soft);border-radius:4px;padding:2px 8px}
+.space{position:relative;padding:16px;outline:1px dashed var(--brass);display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <div class="lock">
+    <img src="../brand/mark-dark.svg" width="72" height="72" alt="">
+    <h1>Teacaddy</h1>
+  </div>
+  <p>Nightly backups of every repository on a Gitea server, kept as a rack of labelled tape cartridges. This page is the brand reference: the mark, the name, the colours and how to use them.</p>
+</header>
+<main>
+  <section>
+    <h2>The mark</h2>
+    <p class="lede">A tape cartridge seen face-on. The chamfered corner is the keyed edge of a real cartridge; the five stripes are its label, one per retained archive, newest (yellow) to oldest (clay), exactly like a row in the panel's rack. The brass tab is the write-protect switch and the brand's only metal.</p>
+    <div class="grid">
+      <div class="tile"><div class="sizes">
+        <figure><img src="../brand/mark.svg" width="128" height="128" alt="Teacaddy mark at 128px"><figcaption>128</figcaption></figure>
+        <figure><img src="../brand/mark.svg" width="64" height="64" alt=""><figcaption>64</figcaption></figure>
+        <figure><img src="../brand/favicon.svg" width="32" height="32" alt=""><figcaption>32</figcaption></figure>
+        <figure><img src="../brand/favicon.svg" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+      </div><small><code>brand/mark.svg</code> from 48px up; <code>brand/favicon.svg</code> (simplified, square stripes) below that.</small></div>
+      <div class="tile dark"><div class="sizes">
+        <figure><img src="../brand/mark-dark.svg" width="96" height="96" alt="Teacaddy mark on gunmetal"><figcaption style="color:#9aa0a5">on rail</figcaption></figure>
+      </div><small>On gunmetal or any dark ground use <code>brand/mark-dark.svg</code>: the shell lifts to <code>#474e55</code> so the cartridge keeps its outline.</small></div>
+      <div class="tile"><span class="space"><img src="../brand/mark.svg" width="64" height="64" alt=""></span><small>Clear space: a quarter of the mark's width on every side. Minimum size 16px.</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The name</h2>
+    <p class="lede">Always <b>Teacaddy</b>: one word, capital T in prose and the wordmark, <code>teacaddy</code> in lowercase for the repo, image and container. The name is a tea caddy, the tin tea is kept in, a nod to Gitea's "Git with a cup of tea". The descriptor <i>Backups for Gitea</i> always travels with it, so nobody has to guess what it is for. The wordmark sets the name in one weight and one colour, Archivo 700, with the descriptor beneath in Archivo 500.</p>
+    <div class="grid">
+      <div class="tile"><div class="word"><img src="../brand/mark.svg" width="40" height="40" alt=""><div style="display:grid;gap:2px;line-height:1.1">Teacaddy<small style="font-size:13px;font-weight:500;color:inherit;opacity:.7">Backups for Gitea</small></div></div><small>Lockup on light. <code>brand/lockup.svg</code></small></div>
+      <div class="tile dark"><div class="word"><img src="../brand/mark-dark.svg" width="40" height="40" alt=""><div style="display:grid;gap:2px;line-height:1.1">Teacaddy<small style="font-size:13px;font-weight:500;color:inherit;opacity:.7">Backups for Gitea</small></div></div><small>Lockup on the rail, as in the panel.</small></div>
+    </div>
+    <table style="margin-top:14px">
+      <tr><th>Where</th><th>Write it as</th></tr>
+      <tr><td>Repo, image, container, stack</td><td><code>teacaddy</code> · <code>ghcr.io/zaryabmustafa/teacaddy</code></td></tr>
+      <tr><td>Panel rail, sign-in, page titles</td><td>Teacaddy · <code>Repositories · Teacaddy</code></td></tr>
+      <tr><td>Description, README first line</td><td>Teacaddy: nightly, tape-style backups for Gitea</td></tr>
+      <tr><td>Discord reports and deploy messages</td><td>Teacaddy: … (never "cron-bot", never "Vault backups")</td></tr>
+      <tr><td>Cartridge IDs</td><td><span class="plate">RG001</span> volser plates, brass, mono</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Colour</h2>
+    <p class="lede">The brand uses the panel's palette unchanged (see <code>DESIGN.md</code>). Gunmetal is the ground of identity, brass is engraving, label stock is the five generations. Status colours never appear in the mark.</p>
+    <div class="sw">
+      <div><i style="background:#23272b"></i><p>Gunmetal<br><code>#23272b</code></p></div>
+      <div><i style="background:#b08a4a"></i><p>Vault brass<br><code>#b08a4a</code></p></div>
+      <div><i style="background:#e9ebec"></i><p>Steel ground<br><code>#e9ebec</code></p></div>
+      <div><i style="background:#f2c94c"></i><p>Label g1, newest<br><code>#f2c94c</code></p></div>
+      <div><i style="background:#b9c86e"></i><p>Label g2<br><code>#b9c86e</code></p></div>
+      <div><i style="background:#a7bacd"></i><p>Label g3<br><code>#a7bacd</code></p></div>
+      <div><i style="background:#bba6e2"></i><p>Label g4<br><code>#bba6e2</code></p></div>
+      <div><i style="background:#dcab93"></i><p>Label g5, oldest<br><code>#dcab93</code></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Type</h2>
+    <p class="lede"><b>Archivo</b> for the name and everything people read; <b style="font-family:'JetBrains Mono',monospace">JetBrains Mono</b> only for machine facts: dates, sizes, volsers, paths, log lines.</p>
+  </section>
+
+  <section>
+    <h2>Use it well</h2>
+    <div class="grid">
+      <div class="tile"><span class="do">Do</span><ul>
+        <li>Keep the five stripes in order, newest on the left.</li>
+        <li>Use the mark flat: no gradients, bevels or shadows.</li>
+        <li>Pair it with the name in Archivo, prefix lighter.</li>
+      </ul></div>
+      <div class="tile"><span class="dont">Don't</span><ul>
+        <li>Recolour the stripes to show status; red, teal and blue mean failure, health and running.</li>
+        <li>Rotate, outline or add a tape reel to the mark.</li>
+        <li>Shorten it to "TC", or call it Vault; Vault is the host it runs on.</li>
+        <li>Present it as made by or endorsed by Gitea: it is a tool <i>for</i> Gitea, and Gitea is their trademark.</li>
+      </ul></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

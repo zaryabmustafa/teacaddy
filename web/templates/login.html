@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Teacaddy{% endblock %}
+{% block bodyclass %}bare{% endblock %}
+{% block shell %}
+<main id="main" class="login">
+  <form method="post">
+    <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="shell" d="M12 8h34l10 10v34a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z"/><rect x="13" y="19" width="6.4" height="21" rx="1" fill="#f2c94c"/><rect x="20.9" y="19" width="6.4" height="21" rx="1" fill="#b9c86e"/><rect x="28.8" y="19" width="6.4" height="21" rx="1" fill="#a7bacd"/><rect x="36.7" y="19" width="6.4" height="21" rx="1" fill="#bba6e2"/><rect x="44.6" y="19" width="6.4" height="21" rx="1" fill="#dcab93"/><rect x="13" y="45" width="11" height="5" rx="1" fill="#b08a4a"/></svg><span class="brand-text"><span class="brand-name">Teacaddy</span><span class="brand-sub">Backups for Gitea</span></span></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}" role="alert">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    <h1 class="login-title">Sign in</h1>
+    <label class="lb" for="password">Password</label>
+    <input class="text" type="password" id="password" name="password" autofocus required autocomplete="current-password">
+    <button class="btn pri" type="submit" style="justify-content:center">Sign in</button>
+  </form>
+</main>
+{% endblock %}

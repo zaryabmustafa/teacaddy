@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Teacaddy">
+  <title>Teacaddy</title>
+  <!-- Cartridge shell: one chamfered corner, like an LTO cartridge's keyed edge. -->
+  <path d="M12 8h34l10 10v34a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#23272b"/>
+  <!-- Label: five archive generations, newest (yellow) to oldest (clay). -->
+  <rect x="13" y="19" width="6.4" height="21" rx="1" fill="#f2c94c"/>
+  <rect x="20.9" y="19" width="6.4" height="21" rx="1" fill="#b9c86e"/>
+  <rect x="28.8" y="19" width="6.4" height="21" rx="1" fill="#a7bacd"/>
+  <rect x="36.7" y="19" width="6.4" height="21" rx="1" fill="#bba6e2"/>
+  <rect x="44.6" y="19" width="6.4" height="21" rx="1" fill="#dcab93"/>
+  <!-- Brass write-protect tab: the one metal detail. -->
+  <rect x="13" y="45" width="11" height="5" rx="1" fill="#b08a4a"/>
+</svg>

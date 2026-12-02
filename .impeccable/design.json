@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:00:00Z",
+  "title": "Design System: Vault backups",
+  "extensions": {
+    "colorMeta": {
+      "rail": {
+        "role": "primary",
+        "displayName": "Gunmetal Rail",
+        "canonical": "#23272b",
+        "dark": "#15181b",
+        "tonalRamp": [
+          "#0e1012",
+          "#15181b",
+          "#1d2125",
+          "#23272b",
+          "#34393e",
+          "#5a6167",
+          "#9aa0a5",
+          "#e9ebec"
+        ]
+      },
+      "rail-raised": {
+        "role": "primary",
+        "displayName": "Raised Gunmetal",
+        "canonical": "#34393e",
+        "dark": "#262b30"
+      },
+      "rail-ink": {
+        "role": "neutral",
+        "displayName": "Rail Ink",
+        "canonical": "#c9cdd0",
+        "dark": "#c4c9cd"
+      },
+      "rail-ink-muted": {
+        "role": "neutral",
+        "displayName": "Rail Ink Muted",
+        "canonical": "#9aa0a5",
+        "dark": "#8f969c"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Pale Steel Ground",
+        "canonical": "#e9ebec",
+        "dark": "#1c2024"
+      },
+      "face": {
+        "role": "neutral",
+        "displayName": "Box Face",
+        "canonical": "#ffffff",
+        "dark": "#24292e"
+      },
+      "face-raised": {
+        "role": "neutral",
+        "displayName": "Raised Face",
+        "canonical": "#f4f5f6",
+        "dark": "#2b3136"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "canonical": "#d3d7da",
+        "dark": "#363c42"
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Soft Seam",
+        "canonical": "#e3e6e8",
+        "dark": "#2f353a"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f2326",
+        "dark": "#eceef0",
+        "tonalRamp": [
+          "#1f2326",
+          "#363c42",
+          "#4f565c",
+          "#656c72",
+          "#8f969c",
+          "#bcc2c7",
+          "#d3d7da",
+          "#eceef0"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#4f565c",
+        "dark": "#bcc2c7"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#656c72",
+        "dark": "#9aa1a7"
+      },
+      "brass": {
+        "role": "primary",
+        "displayName": "Vault Brass",
+        "canonical": "#b08a4a",
+        "dark": "#c9a465",
+        "tonalRamp": [
+          "#3a3226",
+          "#5c4720",
+          "#7a5d2a",
+          "#967638",
+          "#b08a4a",
+          "#c9a465",
+          "#dcbd85",
+          "#f4ecdd"
+        ]
+      },
+      "brass-ink": {
+        "role": "primary",
+        "displayName": "Brass Numerals",
+        "canonical": "#7a5d2a",
+        "dark": "#dcbd85"
+      },
+      "brass-soft": {
+        "role": "primary",
+        "displayName": "Brass Plate",
+        "canonical": "#f4ecdd",
+        "dark": "#3a3226"
+      },
+      "ok": {
+        "role": "secondary",
+        "displayName": "Ledger Teal",
+        "canonical": "#2f7d6b",
+        "dark": "#5fb39c",
+        "tonalRamp": [
+          "#1f3530",
+          "#1d4a40",
+          "#25665a",
+          "#2f7d6b",
+          "#47977f",
+          "#5fb39c",
+          "#7cc6b1",
+          "#e3f1ec"
+        ]
+      },
+      "ok-ink": {
+        "role": "secondary",
+        "displayName": "Ledger Teal Ink",
+        "canonical": "#25665a",
+        "dark": "#7cc6b1"
+      },
+      "err": {
+        "role": "secondary",
+        "displayName": "Rust",
+        "canonical": "#c0392b",
+        "dark": "#e2685a",
+        "tonalRamp": [
+          "#3a2321",
+          "#6b3530",
+          "#9b2b20",
+          "#c0392b",
+          "#e2685a",
+          "#f08a7e",
+          "#e7b3ad",
+          "#fbeceb"
+        ]
+      },
+      "err-ink": {
+        "role": "secondary",
+        "displayName": "Rust Ink",
+        "canonical": "#9b2b20",
+        "dark": "#f08a7e"
+      },
+      "err-soft": {
+        "role": "secondary",
+        "displayName": "Rust Face",
+        "canonical": "#fbeceb",
+        "dark": "#3a2321"
+      },
+      "err-line": {
+        "role": "secondary",
+        "displayName": "Rust Seam",
+        "canonical": "#e7b3ad",
+        "dark": "#6b3530"
+      },
+      "run": {
+        "role": "tertiary",
+        "displayName": "Signal Blue",
+        "canonical": "#3d5a9e",
+        "dark": "#8aa6e8",
+        "tonalRamp": [
+          "#252d40",
+          "#2c3f6e",
+          "#334b86",
+          "#3d5a9e",
+          "#5f7cc0",
+          "#8aa6e8",
+          "#b9caf1",
+          "#e8edf8"
+        ]
+      },
+      "run-soft": {
+        "role": "tertiary",
+        "displayName": "Signal Blue Wash",
+        "canonical": "#e8edf8",
+        "dark": "#252d40"
+      },
+      "log-night": {
+        "role": "neutral",
+        "displayName": "Log Night",
+        "canonical": "#15181b",
+        "note": "Same in both themes."
+      },
+      "log-bar": {
+        "role": "neutral",
+        "displayName": "Log Bar",
+        "canonical": "#1d2125"
+      },
+      "log-ink": {
+        "role": "neutral",
+        "displayName": "Log Ink",
+        "canonical": "#d9dde0"
+      },
+      "log-warn": {
+        "role": "neutral",
+        "displayName": "Log Warning",
+        "canonical": "#e8c27a"
+      },
+      "log-error": {
+        "role": "neutral",
+        "displayName": "Log Error",
+        "canonical": "#f08a7e"
+      },
+      "log-time": {
+        "role": "neutral",
+        "displayName": "Log Timestamp",
+        "canonical": "#7f878e"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One page title per view."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section, panel and drawer heads (16 to 20px, 600)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentences, banners, hints."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Fact labels and table headers, sentence case."
+      },
+      "fact": {
+        "displayName": "Fact",
+        "purpose": "Facts-strip values: times and durations."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "The one size for box data, archive rows, env names and values, paths."
+      },
+      "log": {
+        "displayName": "Log",
+        "purpose": "Run log lines."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient",
+        "value": "0 1px 2px rgb(31 35 38/.06), 0 4px 14px rgb(31 35 38/.05)",
+        "dark": "0 1px 2px rgb(0 0 0/.3), 0 6px 18px rgb(0 0 0/.25)",
+        "purpose": "Facts strip and confirm strip only."
+      },
+      {
+        "name": "drawer",
+        "value": "-18px 0 40px rgb(0 0 0/.12)",
+        "purpose": "Repo detail drawer."
+      },
+      {
+        "name": "failure-frame",
+        "value": "inset 0 0 0 2px #c0392b",
+        "purpose": "Failed box frame; uses err in each theme."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Drawer slide-in (350ms)."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Background and border-color changes on buttons and boxes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "All transitions and animations off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1100px",
+        "purpose": "Facts strip to two columns; splits stack."
+      },
+      {
+        "name": "phone",
+        "value": "760px",
+        "purpose": "Rail becomes a top tab bar; wall goes one column."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Gunmetal fill for the one main action per view (Run backup now, Save).",
+      "html": "<button class=\"ds-btn ds-btn-pri\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M7 4v16l13-8z\"/></svg>Run backup now</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;font:600 14px Archivo,system-ui,sans-serif;padding:9px 15px;border-radius:7px;border:1px solid #23272b;background:#23272b;color:#fff;cursor:pointer;transition:background .15s,border-color .15s}.ds-btn-pri:hover{background:#000}.ds-btn:focus-visible{outline:2px solid #b08a4a;outline-offset:2px}.ds-btn:disabled{opacity:.55;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Face fill with a seam border for every other action.",
+      "html": "<button class=\"ds-btn-sec\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M8 5v14M16 5v14\"/></svg>Pause schedule</button>",
+      "css": ".ds-btn-sec{display:inline-flex;align-items:center;gap:8px;font:600 14px Archivo,system-ui,sans-serif;padding:9px 15px;border-radius:7px;border:1px solid #d3d7da;background:#fff;color:#1f2326;cursor:pointer;transition:border-color .15s}.ds-btn-sec:hover{border-color:#656c72}.ds-btn-sec:focus-visible{outline:2px solid #b08a4a;outline-offset:2px}"
+    },
+    {
+      "name": "Tape Rack",
+      "kind": "custom",
+      "refersTo": "rack-slot",
+      "description": "One framed rack of full-width cartridge slots with 1px shared seams; each slot carries a brass volser plate, name over status, a five-block label of retained archive dates in label-stock colours (newest first), and size over a five-step ramp. Failed slot first with rust face, frame and plate.",
+      "html": "<div class=\"ds-rack\"><button class=\"ds-slot ds-err\"><span class=\"ds-no\">RG001</span><span class=\"ds-who\"><span class=\"ds-nm\"><span>games/</span>merge-kingdom</span><span class=\"ds-st ds-st-err\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>Failed tonight</span></span><span class=\"ds-label\"><i>11-28</i><i>11-21</i><i>11-14</i><i>11-07</i><i>10-31</i></span><span class=\"ds-size\">2.41 GB<span class=\"ds-ramp\"><i style=\"width:100%\"></i></span></span></button><button class=\"ds-slot ds-new\"><span class=\"ds-no\">RG002</span><span class=\"ds-who\"><span class=\"ds-nm\"><span>sdk/</span>easy-mediation</span><span class=\"ds-st ds-st-new\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 19V5M5 12l7-7 7 7\"/></svg>New archive</span></span><span class=\"ds-label\"><i>12-01</i><i>11-23</i><i>11-15</i><i class=\"ds-o\">\u2014</i><i class=\"ds-o\">\u2014</i></span><span class=\"ds-size\">48.2 MB<span class=\"ds-ramp\"><i style=\"width:40%\"></i></span></span></button></div>",
+      "css": ".ds-rack{display:grid;gap:1px;background:#d3d7da;border:1px solid #d3d7da;border-radius:10px;overflow:hidden;font:14px/1.5 Archivo,system-ui,sans-serif;color:#1f2326}.ds-slot{display:grid;grid-template-columns:84px minmax(160px,1fr) 302px 110px;align-items:center;gap:20px;padding:12px 18px;text-align:left;font:inherit;color:inherit;background:#fff;border:0}.ds-no{font:600 14px \"JetBrains Mono\",monospace;color:#7a5d2a;background:#f4ecdd;border-radius:4px;padding:2px 8px;justify-self:start}.ds-who{display:grid;gap:3px;min-width:0}.ds-nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ds-nm span{color:#656c72;font-weight:500}.ds-st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}.ds-st-err{color:#9b2b20}.ds-st-new{color:#1f2326}.ds-label{display:flex;gap:3px}.ds-label i{width:58px;height:30px;border-radius:2px;display:grid;place-items:center;font:500 12.5px \"JetBrains Mono\",monospace;font-style:normal;color:#1f2326}.ds-label i:nth-child(1){background:#f2c94c}.ds-label i:nth-child(2){background:#b9c86e}.ds-label i:nth-child(3){background:#a7bacd}.ds-label i:nth-child(4){background:#bba6e2}.ds-label i:nth-child(5){background:#dcab93}.ds-label i.ds-o{background:none;border:1px dashed #d3d7da;color:#656c72}.ds-new .ds-label i:first-child{box-shadow:inset 0 -3px 0 #1f2326}.ds-size{display:grid;justify-items:end;gap:6px;font:13px \"JetBrains Mono\",monospace;color:#4f565c}.ds-ramp{width:44px;height:5px;border-radius:2px;background:#d3d7da;overflow:hidden}.ds-ramp i{display:block;height:100%;background:#656c72}.ds-err{background:#fbeceb;box-shadow:inset 0 0 0 2px #c0392b}.ds-err .ds-no{background:#c0392b;color:#fff}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail-nav-item-current",
+      "description": "Gunmetal field; current item raised with a brass icon; rust failure count.",
+      "html": "<nav class=\"ds-rail\"><a href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>Repositories<span class=\"ds-count\">1</span></a><a href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>Schedule</a></nav>",
+      "css": ".ds-rail{display:grid;gap:2px;background:#23272b;padding:16px;width:236px;font:14px Archivo,system-ui,sans-serif}.ds-rail a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;text-decoration:none;font-weight:500;color:#c9cdd0}.ds-rail a:hover,.ds-rail a[aria-current=page]{background:#34393e;color:#fff}.ds-rail a[aria-current=page] svg{color:#b08a4a}.ds-rail a:focus-visible{outline:2px solid #b08a4a;outline-offset:2px}.ds-count{margin-left:auto;font:500 12px 'JetBrains Mono',monospace;color:#fff;background:#c0392b;border-radius:4px;padding:0 6px}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-pressed",
+      "description": "Pill toggles with inline counts above the wall.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All 63</button><button class=\"ds-chip\" aria-pressed=\"false\">Changed tonight 5</button><button class=\"ds-chip\" aria-pressed=\"false\">Failed 1</button></div>",
+      "css": ".ds-chips{display:flex;gap:6px}.ds-chip{font:500 13px Archivo,system-ui,sans-serif;padding:5px 11px;border-radius:999px;border:1px solid #d3d7da;background:#fff;color:#4f565c;cursor:pointer}.ds-chip:hover{border-color:#656c72}.ds-chip[aria-pressed=true]{border-color:#1f2326;color:#1f2326;background:#f4f5f6}.ds-chip:focus-visible{outline:2px solid #b08a4a;outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Mono field for config values (cron, env); brass focus ring.",
+      "html": "<input class=\"ds-input\" value=\"0 1 * * *\" spellcheck=\"false\" aria-label=\"Cron expression\">",
+      "css": ".ds-input{font:15px 'JetBrains Mono',ui-monospace,monospace;border:1px solid #d3d7da;border-radius:7px;padding:9px 11px;background:#fff;color:#1f2326;max-width:280px}.ds-input:hover{border-color:#656c72}.ds-input:focus{outline:2px solid #b08a4a;outline-offset:1px}"
+    },
+    {
+      "name": "Confirm Strip",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "Inline confirmation for irreversible actions instead of a browser dialog.",
+      "html": "<div class=\"ds-confirm\" role=\"alertdialog\"><span><b>Back up all 63 repos now?</b> It runs for about 10 to 15 minutes and can't be cancelled once started.</span><span class=\"ds-sp\"></span><button class=\"ds-cf-no\">Keep schedule</button><button class=\"ds-cf-yes\">Start backup</button></div>",
+      "css": ".ds-confirm{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;background:#fff;border:1px solid #656c72;border-radius:8px;padding:12px 16px;box-shadow:0 1px 2px rgb(31 35 38/.06),0 4px 14px rgb(31 35 38/.05);font:14px/1.5 Archivo,system-ui,sans-serif;color:#1f2326}.ds-sp{flex:1}.ds-cf-no,.ds-cf-yes{font:600 14px Archivo,system-ui,sans-serif;padding:9px 15px;border-radius:7px;border:1px solid #d3d7da;background:#fff;color:#1f2326;cursor:pointer}.ds-cf-no:hover{border-color:#656c72}.ds-cf-yes{background:#23272b;border-color:#23272b;color:#fff}.ds-cf-yes:hover{background:#000}.ds-cf-no:focus-visible,.ds-cf-yes:focus-visible{outline:2px solid #b08a4a;outline-offset:2px}"
+    },
+    {
+      "name": "Failure Banner",
+      "kind": "custom",
+      "refersTo": "alert-failure",
+      "description": "Names the failed repo, the error in plain words, and links to the log.",
+      "html": "<div class=\"ds-alert\" role=\"alert\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3 2 20h20z\"/><path d=\"M12 10v4M12 17h.01\"/></svg><div><b>games/merge-kingdom failed.</b> <code>git-lfs pull</code> failed after 3 attempts. Its last good archive is intact.</div><a href=\"#\">Open run log</a></div>",
+      "css": ".ds-alert{display:flex;gap:8px 12px;align-items:flex-start;background:#fbeceb;border:1px solid #e7b3ad;border-radius:8px;padding:12px 16px;color:#1f2326;font:14px/1.5 Archivo,system-ui,sans-serif}.ds-alert svg{color:#c0392b;flex:none;margin-top:3px}.ds-alert b{color:#9b2b20}.ds-alert code{font:12.5px 'JetBrains Mono',monospace;background:#fff;padding:1px 6px;border-radius:4px}.ds-alert a{margin-left:auto;font-weight:600;white-space:nowrap;color:inherit;text-underline-offset:3px}.ds-alert a:focus-visible{outline:2px solid #b08a4a;outline-offset:2px;border-radius:4px}"
+    },
+    {
+      "name": "Run Log",
+      "kind": "card",
+      "refersTo": "log-panel",
+      "description": "Always-dark log with tinted warnings and errors.",
+      "html": "<div class=\"ds-log\"><div class=\"ds-logbar\"><b>Dec 2 01:00 \u00b7 scheduled \u00b7 failed</b></div><pre><span class=\"t\">2026-12-02 01:00:00</span> [repos] INFO  Found 63 repositories.\n<span class=\"w\"><span class=\"t\">2026-12-02 01:05:40</span> [repos] WARN  HTTP 413 (attempt 1/3)</span>\n<span class=\"e\"><span class=\"t\">2026-12-02 01:06:14</span> [repos] ERROR Backup failed: git-lfs pull</span></pre></div>",
+      "css": ".ds-log{background:#15181b;color:#d9dde0;border-radius:8px;overflow:hidden;border:1px solid #d3d7da}.ds-logbar{padding:10px 14px;background:#1d2125;color:#c4c9cd;font:13px Archivo,system-ui,sans-serif}.ds-log pre{margin:0;font:12.5px/1.7 'JetBrains Mono',ui-monospace,monospace;padding:14px 16px;white-space:pre-wrap}.ds-log .w{color:#e8c27a}.ds-log .e{color:#f08a7e}.ds-log .t{color:#7f878e}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Safe-Deposit Vault",
+    "overview": "Every Gitea repository is a numbered deposit box on one wall, and last night's run is the vault log. A committed gunmetal rail holds the building's navigation as a full field; to its right a pale steel ground carries white box faces. The operator reads the wall in one glance: failed boxes are pinned first and are the loudest thing on screen, tonight's new archives follow, and everything else sits quietly in box-number order.\n\nThe system is calm and factual. Health is a quiet teal mark with a word; nothing celebrates. Brass is the vault's only metal, kept for the things a vault engraves or lights: box number plates, the current room in the rail, the selected log entry, focus and selection. Machine facts (times, sizes, paths, box numbers, config values, log lines) are set in JetBrains Mono so they line up and read as data; everything a person says is Archivo.\n\nDensity is operational, not decorative: one text size for box data, a fixed five-step size ramp, five retention pins per box, a 90-night hairline strip. Light and dark follow the OS (`prefers-color-scheme`), with the same roles in both.",
+    "keyCharacteristics": [
+      "Gunmetal rail as a full field, never a stripe.",
+      "One framed tape rack with 1px shared seams; only its outer corners round.",
+      "Brass reserved for plates, the current nav icon, the selected run, focus and selection.",
+      "Failure is the loudest state; success is quiet.",
+      "Mono only for machine literals; Archivo for all language.",
+      "The log is always night, in both themes."
+    ],
+    "rules": [
+      {
+        "name": "The Brass Is Engraving Rule",
+        "body": "Brass appears only on box number plates, the current nav icon, the selected run row, focus rings and text selection. It is never a button, a status, or a fill for emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Loudest Failure Rule",
+        "body": "A failed box is the loudest object on any screen: err-soft face, a 2px inset rust frame, and a solid rust plate with white numerals. No other state earns a filled plate or a frame.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word-And-Icon Rule",
+        "body": "Every status color is paired with its word and its icon (check, up-arrow, x). Color alone never carries state.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Blue Rule",
+        "body": "Signal blue means \"a run is in progress\" and nothing else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ledger Rule",
+        "body": "Mono is for machine literals only: times, dates, durations, sizes, counts, box numbers, paths, cron expressions, env names and values, log text. Labels, names, status words and sentences are Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Size Rule",
+        "body": "All data inside a box uses one text size (13px); hierarchy inside a box comes from weight and color, not size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Wall Rule",
+        "body": "Boxes never cast shadows. The wall is one flat panel; a box changes only its face color on hover.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Wall Rule",
+        "body": "The tape rack is a single framed grid: 1px shared seams drawn by the wall's background showing through a 1px gap, one 1px outer border, 10px radius on the outer corners only. Boxes are never separate rounded cards.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** pin failed boxes first and give them the err-soft face, 2px inset rust frame and solid rust plate.",
+      "**Do** keep brass to box plates, the current nav icon, the selected run row, focus rings (2px, 2px offset) and text selection.",
+      "**Do** pair every status color with its word and icon.",
+      "**Do** draw the tape rack as one framed grid with 1px shared seams and 10px outer corners only.",
+      "**Do** set times, sizes, paths, box numbers, config values and log text in JetBrains Mono with tabular numerals, and everything else in Archivo.",
+      "**Do** confirm irreversible actions in an inline confirm strip that states the consequence in plain words.",
+      "**Do** keep the run log dark in both themes."
+    ],
+    "donts": [
+      "**Don't** use brass for buttons, status, or emphasis.",
+      "**Don't** use signal blue for anything but a run in progress.",
+      "**Don't** color \"New archive\" brass or blue; it is ink with an up-arrow.",
+      "**Don't** add side stripes (border-left accents) to boxes, banners or rows; state is carried by face, frame, plate and word.",
+      "**Don't** use browser `confirm()` or `alert()` dialogs.",
+      "**Don't** split the wall into separate rounded, shadowed cards.",
+      "**Don't** set labels, names or sentences in mono.",
+      "**Don't** fall back to the stat-tiles-plus-table admin default."
+    ]
+  }
+}

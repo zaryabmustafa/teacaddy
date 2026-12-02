@@ -1,0 +1,347 @@
+"""Flask control panel for the backup job, served from the scheduler process."""
+
+import functools
+import json
+import os
+import secrets
+from datetime import datetime
+from pathlib import Path
+
+from flask import (Flask, current_app, flash, jsonify, redirect,
+                   render_template, request, session, url_for)
+
+from shared import last_run
+from shared.last_run import active_run, list_runs, read_run_log
+from web.config import load_job, next_fires, save_override, validate_cron
+from web.envfile import NEVER_SHOWN, env_view, load_env, save_env
+from web.runner import JobRunner
+
+ENV_FILE = os.environ.get("ENV_FILE", "config/.env")
+
+
+def should_start() -> bool:
+    """The UI runs only when a password is configured.
+
+    Defaulting to an open panel is unacceptable: the buttons behind it start
+    a full backup run and rewrite the credentials file.
+    A missing password disables the UI, never the auth.
+    """
+    return bool(os.environ.get("UI_PASSWORD"))
+
+
+def login_required(view):
+    @functools.wraps(view)
+    def wrapped(*args, **kwargs):
+        if not session.get("authed"):
+            if request.path.startswith("/api/"):
+                return jsonify({"error": "unauthorized"}), 401
+            return redirect(url_for("login", next=request.path))
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+
+
+def _back(default: str) -> str:
+    """Where a form post returns to: its own page if it said so, else default.
+
+    Only same-site paths are honoured, so `next` cannot redirect off-site.
+    """
+    target = request.form.get("next", "")
+    if target.startswith("/") and not target.startswith("//"):
+        return target
+    return default
+
+
+def _parse_ts(value):
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def load_summary() -> dict | None:
+    """The backup job's per-repo summary, or None before its first run."""
+    try:
+        from backup import SUMMARY_FILE
+        data = json.loads((Path(last_run.STATE_DIR) / SUMMARY_FILE).read_text())
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) and isinstance(data.get("repos"), list) else None
+
+
+def repo_rows(summary: dict | None) -> list[dict]:
+    """Flatten the summary into what the rack renders.
+
+    Volsers (RG001...) follow the job's own owner/name order, so they are
+    stable until a repository is added or removed.
+    """
+    rows = []
+    for i, repo in enumerate((summary or {}).get("repos", []), start=1):
+        if not isinstance(repo, dict) or "/" not in str(repo.get("full_name", "")):
+            continue
+        owner, name = repo["full_name"].split("/", 1)
+        archives = []
+        for a in repo.get("archives") or []:
+            stamp = str(a.get("name", "")).removesuffix(".tar.gz")
+            try:
+                when = datetime.strptime(stamp, "%Y_%m_%d_%H_%M_%S")
+            except ValueError:
+                continue
+            archives.append({
+                "name": a["name"], "size": int(a.get("size") or 0),
+                "label": when.strftime("%m-%d"),
+                "when": when.strftime("%b %d %H:%M"),
+                "sort": when.isoformat(),
+            })
+        latest = archives[0] if archives else None
+        rows.append({
+            "vol": f"RG{i:03d}", "owner": owner, "name": name,
+            "status": repo.get("status") if repo.get("status") in ("ok", "new", "err") else "ok",
+            "error": repo.get("error"), "branch": repo.get("branch") or "",
+            "archives": archives,
+            "latest": latest["when"] if latest else "",
+            "latest_sort": latest["sort"] if latest else "",
+            "size": latest["size"] if latest else 0,
+        })
+    return rows
+
+
+def _fmt_bytes(n: float) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024:
+            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
+        n /= 1024
+    return f"{n:.2f} TB"
+
+
+def _duration(run: dict) -> str:
+    start, end = _parse_ts(run.get("started_at")), _parse_ts(run.get("finished_at"))
+    if not start or not end:
+        return ""
+    secs = int((end - start).total_seconds())
+    return f"{secs // 60}m {secs % 60:02d}s" if secs >= 60 else f"{secs}s"
+
+
+def create_app(scheduler=None) -> Flask:
+    app = Flask(__name__)
+    app.secret_key = os.environ.get("UI_SECRET_KEY") or secrets.token_hex(32)
+    runner = JobRunner(scheduler=scheduler)
+    app.config["RUNNER"] = runner
+
+    app.jinja_env.filters["bytes"] = _fmt_bytes
+    app.jinja_env.filters["duration"] = _duration
+    app.jinja_env.filters["ts"] = _parse_ts
+
+    @app.context_processor
+    def rail_context():
+        if not session.get("authed"):
+            return {}
+        rows = repo_rows(load_summary())
+        return {"failed_count": sum(1 for r in rows if r["status"] == "err")}
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        if request.method == "POST":
+            expected = os.environ.get("UI_PASSWORD", "")
+            supplied = request.form.get("password", "")
+            if expected and secrets.compare_digest(supplied, expected):
+                session["authed"] = True
+                nxt = request.args.get("next") or ""
+                if not nxt.startswith("/") or nxt.startswith("//"):
+                    nxt = url_for("dashboard")
+                return redirect(nxt)
+            flash("Incorrect password", "error")
+        return render_template("login.html")
+
+    @app.post("/logout")
+    def logout():
+        session.clear()
+        return redirect(url_for("login"))
+
+    @app.get("/")
+    @login_required
+    def dashboard():
+        job = load_job()
+        runner = current_app.config["RUNNER"]
+        runs = list_runs(job["name"])
+        summary = load_summary()
+        rows = repo_rows(summary)
+        failed = [r for r in rows if r["status"] == "err"]
+        return render_template(
+            "repos.html", job=job, rows=rows, failed=failed,
+            has_summary=summary is not None,
+            counts={s: sum(1 for r in rows if r["status"] == s) for s in ("ok", "new", "err")},
+            archive_count=sum(len(r["archives"]) for r in rows),
+            disk=sum(a["size"] for r in rows for a in r["archives"]),
+            retention=(summary or {}).get("retention", 5),
+            last=runs[0] if runs else None,
+            nights=list(reversed(runs[:90])),
+            next_fire=_next_fire(scheduler, job),
+            running=runner.is_running(job["name"]),
+            live_run=active_run(job["name"]),
+        )
+
+    @app.get("/runs")
+    @login_required
+    def runs_page():
+        job = load_job()
+        runner = current_app.config["RUNNER"]
+        name = job["name"]
+        runs = list_runs(name)
+        # A run in flight has a .log but no .json yet (record_run writes in the
+        # finally), so prefer it: otherwise the page shows nothing until the run
+        # ends, which is exactly when someone is watching.
+        selected = (
+            request.args.get("run")
+            or active_run(name)
+            or (runs[0]["started_at"] if runs else None)
+        )
+        log_text = read_run_log(name, selected)[0] if selected else ""
+        selected_run = next((r for r in runs if r["started_at"] == selected), None)
+        return render_template(
+            "runs.html", job=job, runs=runs, selected=selected,
+            selected_run=selected_run, log_text=log_text,
+            running=runner.is_running(name),
+        )
+
+    @app.get("/schedule")
+    @login_required
+    def schedule_page():
+        job = load_job()
+        return render_template(
+            "schedule.html", job=job, fires=next_fires(job["schedule"]) if job["enabled"] else [],
+            next_fire=_next_fire(scheduler, job),
+        )
+
+    @app.post("/run")
+    @login_required
+    def run_job():
+        job = load_job()
+        name = job["name"]
+        back = _back(url_for("runs_page"))
+        runner = current_app.config["RUNNER"]
+        if runner.is_running(name):
+            return jsonify({"error": "already running"}), 409
+        try:
+            import backup
+            started = runner.start(name, backup.main)
+        except Exception as exc:
+            # A failure to start at all is different from "already running":
+            # surface it instead of letting Flask render a 500 stack trace.
+            flash(f"Could not start {job['display_name']}: {exc}", "error")
+            return redirect(back)
+        if not started:
+            return jsonify({"error": "already running"}), 409
+        flash(f"{job['display_name']} started. It can't be cancelled from here.", "ok")
+        return redirect(back)
+
+    @app.post("/schedule")
+    @login_required
+    def set_schedule():
+        name = load_job()["name"]
+        back = _back(url_for("schedule_page"))
+        schedule = request.form.get("schedule", "")
+        ok, reason = validate_cron(schedule)
+        if not ok:
+            flash(reason, "error")
+            return redirect(back)
+
+        save_override(schedule=schedule)
+        if scheduler is not None:
+            from apscheduler.triggers.cron import CronTrigger
+            try:
+                scheduler.reschedule_job(
+                    name, trigger=CronTrigger.from_crontab(schedule.strip())
+                )
+            except Exception as exc:
+                flash(f"Saved, but live reschedule failed: {exc}", "error")
+                return redirect(back)
+        flash("Schedule saved.", "ok")
+        return redirect(back)
+
+    @app.post("/toggle")
+    @login_required
+    def toggle_job():
+        job = load_job()
+        name = job["name"]
+        back = _back(url_for("dashboard"))
+        enabled = not job["enabled"]
+        save_override(enabled=enabled)
+        if scheduler is not None:
+            try:
+                (scheduler.resume_job if enabled else scheduler.pause_job)(name)
+            except Exception as exc:
+                flash(f"Saved, but scheduler update failed: {exc}", "error")
+                return redirect(back)
+        flash("Nightly backups resumed." if enabled else
+              "Nightly backups paused. Run backup now still works.", "ok")
+        return redirect(back)
+
+    @app.get("/api/runs/<started>/log")
+    @login_required
+    def run_log_api(started):
+        runner = current_app.config["RUNNER"]
+        name = load_job()["name"]
+        offset = request.args.get("offset", default=0, type=int)
+        text, new_offset = read_run_log(name, started, offset=offset)
+        return jsonify({
+            "text": text,
+            "offset": new_offset,
+            "running": runner.is_running(name),
+        })
+
+    @app.get("/env")
+    @login_required
+    def env_page():
+        _, writable = load_env(ENV_FILE)
+        rows = env_view(ENV_FILE)
+        return render_template(
+            "env.html", rows=rows, writable=writable, env_path=ENV_FILE,
+            pending=sum(1 for r in rows if r["pending"]),
+        )
+
+    @app.post("/env")
+    @login_required
+    def env_save():
+        _, writable = load_env(ENV_FILE)
+        if not writable:
+            flash(f"{ENV_FILE} is not mounted, so it cannot be saved.", "error")
+            return redirect(url_for("env_page"))
+
+        updates = {
+            key[4:]: value
+            for key, value in request.form.items()
+            if key.startswith("env_") and value != "" and key[4:] not in NEVER_SHOWN
+        }
+        try:
+            save_env(ENV_FILE, updates)
+        except OSError as exc:
+            flash(f"Could not write {ENV_FILE}: {exc}", "error")
+            return redirect(url_for("env_page"))
+        flash(f"{len(updates)} value(s) saved to {ENV_FILE}. Restart the container to apply.", "warn")
+        return redirect(url_for("env_page"))
+
+    return app
+
+
+def _next_fire(scheduler, job: dict):
+    """Next fire time from the live scheduler, or computed if none is attached.
+
+    APScheduler reports next_run_time=None for a paused job, which the UI
+    renders as "Paused" rather than a time.
+    """
+    if scheduler is not None:
+        try:
+            sched_job = scheduler.get_job(job["name"])
+            if sched_job is not None:
+                return getattr(sched_job, "next_run_time", None)
+        except Exception:
+            pass
+    if not job["enabled"]:
+        return None
+    fires = next_fires(job["schedule"], count=1)
+    return fires[0] if fires else None

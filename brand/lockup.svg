@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 72" role="img" aria-label="Teacaddy, backups for Gitea">
+  <title>Teacaddy</title>
+  <g transform="translate(4 4)">
+    <path d="M12 8h34l10 10v34a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" fill="#23272b"/>
+    <rect x="13" y="19" width="6.4" height="21" rx="1" fill="#f2c94c"/>
+    <rect x="20.9" y="19" width="6.4" height="21" rx="1" fill="#b9c86e"/>
+    <rect x="28.8" y="19" width="6.4" height="21" rx="1" fill="#a7bacd"/>
+    <rect x="36.7" y="19" width="6.4" height="21" rx="1" fill="#bba6e2"/>
+    <rect x="44.6" y="19" width="6.4" height="21" rx="1" fill="#dcab93"/>
+    <rect x="13" y="45" width="11" height="5" rx="1" fill="#b08a4a"/>
+  </g>
+  <text x="78" y="36" font-family="Archivo, 'Segoe UI', system-ui, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.45" fill="#1f2326">Teacaddy</text>
+  <text x="79" y="58" font-family="Archivo, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="500" fill="#656c72">Backups for Gitea</text>
+</svg>

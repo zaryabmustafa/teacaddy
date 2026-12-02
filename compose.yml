@@ -1,0 +1,49 @@
+# Teacaddy: nightly backups for Gitea, plus its web panel, in one container.
+#
+# 1. Put this file in a folder, then create the settings file next to it:
+#      mkdir -p config && cp .env.example config/.env    (then edit config/.env)
+# 2. Start it:  docker compose up -d
+# 3. Open http://127.0.0.1:8080 and sign in with UI_PASSWORD.
+#
+# Everything Teacaddy keeps lives in the folders below, next to this file.
+
+services:
+  teacaddy:
+    image: ghcr.io/zaryabmustafa/teacaddy:latest
+    container_name: teacaddy
+    restart: unless-stopped
+
+    # The same file the panel's Environment page edits. Edits apply on restart.
+    env_file:
+      - ./config/.env
+
+    environment:
+      # Inside the container; the ports mapping below decides who can reach it.
+      UI_BIND: 0.0.0.0
+      UI_PORT: "8080"
+      ENV_FILE: /app/config/.env
+      # Schedule and pause state set from the panel. On the config volume so an
+      # image update does not reset them.
+      OVERRIDES_CONFIG: /app/config/overrides.yaml
+
+    volumes:
+      - ./config:/app/config                  # .env and panel overrides
+      - ./state:/app/state                    # run history, logs, repo summary
+      - ./logs:/app/logs                      # rolling job log
+      - ./backups:/backups/repositories       # the archives themselves
+
+    ports:
+      # Published on this machine only. To reach it from elsewhere, use an SSH
+      # tunnel, or put a private address here (a LAN or tailnet IP). Do not
+      # publish it on every interface: the panel can start backups and rewrite
+      # credentials, and its password is a second layer, not the only one.
+      - "127.0.0.1:8080:8080"
+
+    # Run as your own user so archive files are owned by you, e.g. "1000:1000".
+    # user: "1000:1000"
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
