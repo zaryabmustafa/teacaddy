@@ -90,7 +90,7 @@ The image has a Docker health check: the container reports *healthy* while its s
 
 ### Settings
 
-All settings live in `config/.env`. The panel's **Environment** page shows and edits them (secrets masked); changes apply after a container restart.
+All settings live in `config/.env`. The panel's **Settings** page shows and edits them (secrets masked) and can test the Gitea connection before you save; changes apply after a container restart.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -110,8 +110,8 @@ The schedule (a cron expression, in `TZ`) and pausing are set on the panel's **S
 
 - **Repositories:** the last and next run, a strip of the last 90 runs, a banner for anything that failed, and the tape rack. Filter, sort, page through it, or switch to a plain table; click a cartridge for its archives and path.
 - **Run history:** every run with its full log, live while a backup is running.
-- **Schedule:** the cron expression, the next five runs, pause and resume.
-- **Environment:** the settings file, with secrets masked.
+- **Schedule:** every day or once a week at a time you pick (or a custom cron), the next five runs, pause and resume.
+- **Settings:** Gitea, backups and notifications, with secrets masked and a Test connection button for Gitea.
 
 <p align="center">
   <picture>

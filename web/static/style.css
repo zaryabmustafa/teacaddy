@@ -226,7 +226,6 @@ input.text{font:14px var(--mono);border:1px solid var(--line);border-radius:7px;
 input.text:focus{outline:2px solid var(--brass);outline-offset:1px}
 .hint{font-size:13px;color:var(--ink-2)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-ul.fires{list-style:none;padding:0;display:grid;gap:4px;font:13.5px var(--mono)}
 .note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);background:var(--face-2);border:1px solid var(--line);color:var(--ink-2);font-size:13.5px}
 .env{width:100%}
 .env td:first-child{font:13px var(--mono);font-weight:500;white-space:nowrap}
@@ -289,3 +288,53 @@ a.run{text-decoration:none}
 body.bare{display:block}
 tr.pending td{background:var(--face-2)}
 .alert ul{margin:6px 0 0;padding-left:18px}
+
+/* settings */
+.settings{display:grid;gap:20px;max-width:880px}
+.group{background:var(--face);border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:grid;gap:16px;align-content:start}
+.group-head{display:flex;align-items:center;gap:12px}
+.group h2,.group-title{font-size:17px;font-weight:600}
+.group-desc{font-size:13.5px;color:var(--ink-2);max-width:68ch;margin-top:-6px}
+.group .field{display:grid;gap:6px}
+.group .field .hint{max-width:68ch}
+.group input.text{max-width:520px;font-size:13.5px}
+.group input[type=number].text{max-width:120px}
+.opt{font-size:12px;font-weight:500;color:var(--ink-3)}
+.state{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.state svg.i{width:14px;height:14px}
+.state-ok{color:var(--ok-ink)} .state-err{color:var(--err-ink)} .state-unset{color:var(--warn,#8a6a33)}
+.test-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-top:4px;border-top:1px solid var(--line-2);padding-top:16px}
+.test{display:inline-flex;align-items:flex-start;gap:7px;font-size:13.5px;font-weight:500;max-width:60ch}
+.test svg.i{margin-top:2px}
+.test.ok{color:var(--ok-ink)} .test.err{color:var(--err-ink)}
+.container-env summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.container-env summary::-webkit-details-marker{display:none}
+.container-env summary::after{content:"";width:8px;height:8px;margin-left:auto;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);transition:transform .2s var(--ease)}
+.container-env[open] summary::after{transform:rotate(225deg)}
+.form-end{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+
+/* schedule */
+.sched-summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:15px;color:var(--ink)!important;margin-top:6px}
+.sched-form{gap:16px}
+.seg-radio{border:0;padding:0;margin:0;display:grid;gap:8px}
+.seg-radio legend{padding:0;margin-bottom:8px}
+.seg-options{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;justify-self:start}
+.seg-options input{position:absolute;opacity:0;pointer-events:none}
+.seg-options label{font:500 13.5px var(--sans);padding:8px 14px;cursor:pointer;color:var(--ink-2);border-left:1px solid var(--line)}
+.seg-options label:first-of-type{border-left:0}
+.seg-options input:checked+label{background:var(--ink);color:var(--ground)}
+.seg-options input:focus-visible+label{outline:2px solid var(--brass);outline-offset:-2px}
+.sched-row{display:flex;flex-wrap:wrap;gap:14px}
+.sched-form .field{display:grid;gap:6px}
+.sched-form select.text,.sched-form input[type=time].text{font:14px var(--sans);border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:var(--face);color:var(--ink);min-width:150px;color-scheme:inherit}
+.sched-form input.mono{max-width:260px}
+.sched-form:has(#m-daily:checked) .only-weekly,
+.sched-form:has(#m-daily:checked) .only-custom,
+.sched-form:has(#m-weekly:checked) .only-custom,
+.sched-form:has(#m-custom:checked) .only-preset{display:none}
+ol.fires{list-style:none;padding:0;margin:0;display:grid}
+ol.fires li{padding:9px 0;border-bottom:1px solid var(--line-2)}
+ol.fires li:last-child{border-bottom:0}
+ol.fires time{display:flex;justify-content:space-between;gap:12px;font:13.5px var(--sans)}
+ol.fires time b{font-weight:600}
+ol.fires time span{font-family:var(--mono);color:var(--ink-2)}
