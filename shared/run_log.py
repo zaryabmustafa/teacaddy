@@ -54,6 +54,10 @@ def run_log_path(job_name: str, started_at: str) -> str:
     (or a file dropped directly under STATE_DIR), since that stays within
     STATE_DIR while leaving the job's own subtree.
     """
+    # Neither part is ever a path. Rejecting both separators up front makes the
+    # guard identical on Linux, where "\\" is an ordinary filename character.
+    if any(sep in str(part) for part in (job_name, started_at) for sep in ("/", "\\")):
+        raise ValueError("run log path escapes the state directory")
     root = os.path.abspath(last_run.STATE_DIR)
     job_dir = os.path.abspath(os.path.join(root, job_name))
     if os.path.commonpath([root, job_dir]) != root:
