@@ -42,7 +42,15 @@ def test_weekly_preset_saves_from_the_page(auth_client):
     assert "Every Monday at 9:30 PM" in page
 
 
-def test_settings_page_and_old_env_url(auth_client):
+def test_settings_page_and_old_env_url(auth_client, tmp_path, monkeypatch):
+    # No settings file: read-only, so nothing to test or save.
+    monkeypatch.setattr("web.app.ENV_FILE", str(tmp_path / "missing.env"))
+    body = auth_client.get("/settings").get_data(as_text=True)
+    assert "Access token" in body and "Test connection" not in body
+
+    env_file = tmp_path / ".env"
+    env_file.write_text("GITEA_URL=https://git.example\n", encoding="utf-8")
+    monkeypatch.setattr("web.app.ENV_FILE", str(env_file))
     for path in ("/settings", "/env"):
         body = auth_client.get(path).get_data(as_text=True)
         assert "Test connection" in body and "Access token" in body
