@@ -237,21 +237,31 @@ def sync_repo(repo_dir: str, repo_url: str, branch: str) -> None:
         _clone_fresh(repo_dir, repo_url, branch)
 
 
-def backup_repo(repo_url: str, branch: str, datetime_str: str, backup_root: str) -> str:
-    # 1. Inject Credentials
-    creds = f"{GITEA_USERNAME}:{GITEA_TOKEN}"
-    parsed = urlparse(repo_url)
+SAFE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*")
 
-    # 2. Reconstruct URL with credentials
-    netloc = f"{creds}@{parsed.hostname}"
-    if parsed.port:
-        netloc += f":{parsed.port}"
-    repo_url = urlunparse(parsed._replace(netloc=netloc))
 
-    # 3. Derive paths
-    path = urlparse(repo_url).path
-    full_name = path.lstrip("/").removesuffix(".git")
-    base_dir = os.path.join(backup_root, full_name)
+def repo_dir_for(full_name: str, backup_root: str) -> str:
+    """The repository's folder under backup_root, refusing names that escape it."""
+    if not SAFE_NAME.fullmatch(full_name or "") or ".." in full_name:
+        raise ValueError(f"Refusing unexpected repository name {full_name!r}")
+    return os.path.join(backup_root, full_name)
+
+
+def clone_url_for(full_name: str) -> str:
+    """Clone URL on GITEA_URL's own host, with credentials.
+
+    Built from GITEA_URL rather than the API's clone_url, so the token only ever
+    goes to the server it was issued for, even if Gitea's ROOT_URL points elsewhere.
+    """
+    base = urlparse(GITEA_URL)
+    netloc = f"{GITEA_USERNAME}:{GITEA_TOKEN}@{base.netloc.rsplit('@', 1)[-1]}"
+    path = f"{base.path.rstrip('/')}/{full_name}.git"
+    return urlunparse((base.scheme, netloc, path, "", "", ""))
+
+
+def backup_repo(full_name: str, branch: str, datetime_str: str, backup_root: str) -> str:
+    repo_url = clone_url_for(full_name)
+    base_dir = repo_dir_for(full_name, backup_root)
     repo_dir = os.path.join(base_dir, "_repo")
     os.makedirs(base_dir, exist_ok=True)
 
@@ -273,7 +283,10 @@ def backup_repo(repo_url: str, branch: str, datetime_str: str, backup_root: str)
     archive_name = os.path.join(base_dir, datetime_str)
 
     with tempfile.TemporaryDirectory() as tmp:
-        shutil.copytree(repo_dir, os.path.join(tmp, full_name), ignore=shutil.ignore_patterns(".git"))
+        # symlinks=True stores links as links. Following them would copy whatever a
+        # repository points at (/app/config/.env, /proc, /) into the archive.
+        shutil.copytree(repo_dir, os.path.join(tmp, full_name), symlinks=True,
+                        ignore=shutil.ignore_patterns(".git"))
         archive_path = shutil.make_archive(base_name=archive_name, format="gztar", root_dir=tmp, base_dir=full_name)
 
     return archive_path
@@ -339,10 +352,11 @@ def main():
 
         row = {"full_name": full_name, "branch": default_branch, "status": "ok", "error": None}
         summary.append(row)
-        repo_path = os.path.join(BACKUP_DIR, full_name)
+        repo_path = None
 
         # One bad repo must not abort the whole run — log it, record it, move on.
         try:
+            repo_path = repo_dir_for(full_name, BACKUP_DIR)
             ts = get_last_commit_timestamp(GITEA_URL, GITEA_TOKEN, owner, name, default_branch)
             dt_new = datetime.fromisoformat(ts).replace(tzinfo=None)
             datetime_str = dt_new.strftime("%Y_%m_%d_%H_%M_%S")
@@ -354,7 +368,7 @@ def main():
                 skipped_count += 1
             else:
                 start_time = datetime.now()
-                archive_path = backup_repo(repo["clone_url"], repo["default_branch"], datetime_str, BACKUP_DIR)
+                archive_path = backup_repo(full_name, repo["default_branch"], datetime_str, BACKUP_DIR)
 
                 # Gather stats
                 size_bytes = os.path.getsize(archive_path)
@@ -377,7 +391,7 @@ def main():
             logger.error(f"[{full_name}] Backup failed: {error}")
             failed_backups.append({"name": full_name, "error": error})
             row.update(status="err", error=error)
-        row["archives"] = list_archives(repo_path)
+        row["archives"] = list_archives(repo_path) if repo_path else []
 
     if failed_backups:
         logger.warning(f"⚠️ {len(failed_backups)} repositor(ies) failed; the rest were processed.")

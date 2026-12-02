@@ -1,7 +1,10 @@
 # Teacaddy: nightly backups for Gitea, plus its web panel, in one container.
 #
-# 1. Put this file in a folder, then create the settings file next to it:
-#      mkdir -p config && cp .env.example config/.env    (then edit config/.env)
+# 1. Put this file in a folder, then create the folders and the settings file.
+#    The container runs as uid 1000, so the folders must be writable by it:
+#      mkdir -p config state logs backups && cp .env.example config/.env
+#      chmod 600 config/.env && sudo chown -R 1000:1000 config state logs backups
+#    then edit config/.env.
 # 2. Start it:  docker compose up -d
 # 3. Open http://127.0.0.1:8080 and sign in with UI_PASSWORD.
 #
@@ -38,9 +41,6 @@ services:
       # publish it on every interface: the panel can start backups and rewrite
       # credentials, and its password is a second layer, not the only one.
       - "127.0.0.1:8080:8080"
-
-    # Run as your own user so archive files are owned by you, e.g. "1000:1000".
-    # user: "1000:1000"
 
     logging:
       driver: json-file

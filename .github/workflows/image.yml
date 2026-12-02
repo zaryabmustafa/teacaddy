@@ -1,6 +1,13 @@
 # Builds the Teacaddy container image. Pull requests only build it; main publishes
 # :edge, and a tag like v1.2.0 publishes :1.2.0, :1.2 and :latest to
 # ghcr.io/<owner>/teacaddy.
+#
+# The optional `deploy` job then updates a running stack over SSH (reached
+# through Tailscale). It runs only for pushes to main, and only when the
+# repository variable DEPLOY_ENABLED is "true", so forks never try to deploy.
+#   Variables: DEPLOY_ENABLED, DEPLOY_DIR (compose folder on the host), DEPLOY_USER (default root)
+#   Secrets:   DEPLOY_HOST, DEPLOY_SSH_KEY, TS_OAUTH_CLIENT_ID, TS_OAUTH_SECRET,
+#              DISCORD_WEBHOOK_URL (optional, deploy notices)
 name: Image
 
 on:
@@ -9,9 +16,7 @@ on:
     branches: [main]
     tags: ["v*"]
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
 
 concurrency:
   group: image-${{ github.ref }}
@@ -20,18 +25,23 @@ concurrency:
 jobs:
   image:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         if: github.event_name != 'pull_request'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ghcr.io/${{ github.repository_owner }}/teacaddy
           tags: |
@@ -39,7 +49,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -48,3 +58,63 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      SHA: ${{ github.sha }}
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:git-ci
+
+      - name: Wait for SSH
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          for i in $(seq 1 18); do
+            if timeout 5 bash -c "cat < /dev/null > /dev/tcp/$HOST/22" 2>/dev/null; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::SSH on the deploy host was not reachable after 90s"
+          exit 1
+
+      - name: Update the stack
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1
+        env:
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ vars.DEPLOY_USER || 'root' }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 15m
+          envs: DEPLOY_DIR
+          script: |
+            set -e
+            cd "$DEPLOY_DIR"
+            docker compose pull
+            docker compose up -d
+            docker image prune -f
+
+      - name: Notify Discord
+        if: always() && env.DISCORD_WEBHOOK_URL != ''
+        env:
+          OUTCOME: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then TITLE="🚀 Teacaddy deployed"; COLOR=3447003
+          else TITLE="❌ Teacaddy deploy failed"; COLOR=15158332; fi
+          jq -n --arg t "$TITLE" --argjson c "$COLOR" --arg sha "${SHA:0:7}" --arg run "$RUN_URL" \
+            '{embeds:[{title:$t,color:$c,fields:[{name:"Commit",value:$sha,inline:true},{name:"Run",value:("[View logs]("+$run+")"),inline:true}]}]}' \
+          | curl -sS -X POST -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL"

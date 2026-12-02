@@ -4,19 +4,38 @@ import functools
 import json
 import os
 import secrets
-from datetime import datetime
+import time
+from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 from pathlib import Path
 
-from flask import (Flask, current_app, flash, jsonify, redirect,
+from flask import (Flask, abort, current_app, flash, jsonify, redirect,
                    render_template, request, session, url_for)
 
 from shared import last_run
 from shared.last_run import active_run, list_runs, read_run_log
 from web.config import load_job, next_fires, save_override, validate_cron
-from web.envfile import NEVER_SHOWN, env_view, load_env, save_env
+from web.envfile import EDITABLE, env_view, load_env, save_env
 from web.runner import JobRunner
 
 ENV_FILE = os.environ.get("ENV_FILE", "config/.env")
+
+# ponytail: a fixed pause after a wrong password slows guessing to ~1/s per
+# connection; per-client lockout if this is ever exposed beyond a private network.
+LOGIN_FAIL_DELAY = 1.0
+
+# Fonts come from Google Fonts; everything else is this origin only. Inline
+# style attributes are allowed (templates and the rack use them); scripts are not.
+CSP = ("default-src 'self'; script-src 'self'; "
+       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+       "font-src https://fonts.gstatic.com; img-src 'self' data:; "
+       "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+SECURITY_HEADERS = {
+    "Content-Security-Policy": CSP,
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
 
 
 def should_start() -> bool:
@@ -49,9 +68,23 @@ def _back(default: str) -> str:
     Only same-site paths are honoured, so `next` cannot redirect off-site.
     """
     target = request.form.get("next", "")
-    if target.startswith("/") and not target.startswith("//"):
-        return target
-    return default
+    return target if _same_site_path(target) else default
+
+
+def _same_site_path(target: str) -> bool:
+    return target.startswith("/") and not target.startswith(("//", "/\\"))
+
+
+def _cross_site_post() -> bool:
+    """True when a state-changing request comes from another site.
+
+    Browsers send Origin on cross-site POSTs (Referer as a fallback). Requests
+    with neither are non-browser clients, which carry no ambient cookie risk.
+    """
+    source = request.headers.get("Origin") or request.headers.get("Referer")
+    if not source or source == "null":
+        return source == "null"
+    return urlsplit(source).netloc != request.host
 
 
 def _parse_ts(value):
@@ -129,12 +162,28 @@ def _duration(run: dict) -> str:
 def create_app(scheduler=None) -> Flask:
     app = Flask(__name__)
     app.secret_key = os.environ.get("UI_SECRET_KEY") or secrets.token_hex(32)
+    app.config.update(
+        SESSION_COOKIE_SAMESITE="Strict",
+        SESSION_COOKIE_HTTPONLY=True,
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
+    )
     runner = JobRunner(scheduler=scheduler)
     app.config["RUNNER"] = runner
 
     app.jinja_env.filters["bytes"] = _fmt_bytes
     app.jinja_env.filters["duration"] = _duration
     app.jinja_env.filters["ts"] = _parse_ts
+
+    @app.before_request
+    def refuse_cross_site_posts():
+        if request.method not in ("GET", "HEAD", "OPTIONS") and _cross_site_post():
+            abort(403)
+
+    @app.after_request
+    def security_headers(response):
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
+        return response
 
     @app.context_processor
     def rail_context():
@@ -148,12 +197,13 @@ def create_app(scheduler=None) -> Flask:
         if request.method == "POST":
             expected = os.environ.get("UI_PASSWORD", "")
             supplied = request.form.get("password", "")
-            if expected and secrets.compare_digest(supplied, expected):
+            if expected and secrets.compare_digest(supplied.encode(), expected.encode()):
+                session.clear()
+                session.permanent = True
                 session["authed"] = True
                 nxt = request.args.get("next") or ""
-                if not nxt.startswith("/") or nxt.startswith("//"):
-                    nxt = url_for("dashboard")
-                return redirect(nxt)
+                return redirect(nxt if _same_site_path(nxt) else url_for("dashboard"))
+            time.sleep(LOGIN_FAIL_DELAY)
             flash("Incorrect password", "error")
         return render_template("login.html")
 
@@ -312,10 +362,12 @@ def create_app(scheduler=None) -> Flask:
             flash(f"{ENV_FILE} is not mounted, so it cannot be saved.", "error")
             return redirect(url_for("env_page"))
 
+        # Only documented settings: arbitrary names (GIT_*, LD_*, PYTHON*) would
+        # turn a panel session into code execution on the next restart.
         updates = {
             key[4:]: value
             for key, value in request.form.items()
-            if key.startswith("env_") and value != "" and key[4:] not in NEVER_SHOWN
+            if key.startswith("env_") and value != "" and key[4:] in EDITABLE
         }
         try:
             save_env(ENV_FILE, updates)

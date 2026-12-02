@@ -1,4 +1,4 @@
-requests
-apscheduler
-PyYAML
-flask
+requests==2.34.2
+APScheduler==3.11.3
+PyYAML==6.0.4
+Flask==3.1.3

@@ -130,6 +130,7 @@ def env_view(path: str) -> list[dict]:
             # apply that emptiness.
             "pending": key in file_values and file_value != live_value,
             "display": MASK if secret else (file_value or live_value),
+            "editable": key in EDITABLE,
         })
     return rows
 
@@ -139,6 +140,12 @@ def env_view(path: str) -> list[dict]:
 # panel's editable surface. Editing them from inside the panel would let a
 # session change the password that gates it, or rotate the key that signs it.
 NEVER_SHOWN = ("UI_PASSWORD", "UI_SECRET_KEY")
+
+# The only names the panel may write. Anything else in the file is shown
+# read-only: an arbitrary variable (GIT_CONFIG_*, LD_PRELOAD, PYTHONPATH...)
+# set from a browser session would run code at the next restart.
+EDITABLE = ("GITEA_URL", "GITEA_USERNAME", "GITEA_TOKEN", "KEEP_ARCHIVES",
+            "DISCORD_WEBHOOK_URL", "HC_REPOS_URL")
 
 _APP_PREFIXES = ("GITEA_", "DISCORD_", "HC_", "UI_")
 _APP_EXACT = ("OVERRIDES_CONFIG",)
@@ -175,7 +182,10 @@ def save_env(path: str, updates: dict[str, str]) -> None:
     Raises OSError if the file is not writable, so the caller can surface a real
     error instead of implying a save that never happened.
     """
-    updates = {k: v for k, v in updates.items() if k not in NEVER_SHOWN}
+    # Never the panel's own credentials, and only real variable names: a key
+    # with a newline or "=" would inject extra lines into the file.
+    updates = {k: v for k, v in updates.items()
+               if k not in NEVER_SHOWN and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k)}
     if not updates:
         return
 
@@ -198,7 +208,12 @@ def save_env(path: str, updates: dict[str, str]) -> None:
     for key, value in remaining.items():
         out.append(f"{key}={_format_value(value)}")
 
+    # Keep the file's permissions (it holds the Gitea token): a fresh temp file
+    # would otherwise come out world-readable under a default umask.
+    mode = os.stat(path).st_mode & 0o777
     tmp = f"{path}.tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")
+    os.chmod(tmp, mode)
     os.replace(tmp, path)

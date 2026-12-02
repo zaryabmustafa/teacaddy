@@ -65,10 +65,13 @@ One repository failing (a broken LFS object, a corrupt clone) never stops the ot
 
 1. Make a folder for Teacaddy and download [`compose.yml`](compose.yml) and [`.env.example`](.env.example) into it.
 
-2. Create the settings file, then fill in at least `GITEA_URL`, `GITEA_USERNAME`, `GITEA_TOKEN` and `UI_PASSWORD`:
+2. Create the folders and the settings file. The container runs as an unprivileged user (uid 1000), so give it the folders, then fill in at least `GITEA_URL`, `GITEA_USERNAME`, `GITEA_TOKEN` and `UI_PASSWORD` in `config/.env`:
 
    ```sh
-   mkdir -p config && cp .env.example config/.env
+   mkdir -p config state logs backups && cp .env.example config/.env && chmod 600 config/.env
+   ```
+   ```sh
+   sudo chown -R 1000:1000 config state logs backups
    ```
 
 3. Start it:
@@ -133,8 +136,10 @@ git -C backups/acme/website/_repo push https://git.example.com/acme/website.git 
 
 - **Read only.** Teacaddy only reads from Gitea; it never pushes, deletes or changes anything there. Give it a token for a read-only user.
 - **Archives are only ever trimmed.** Retention removes a repository's oldest archives once there are more than `KEEP_ARCHIVES`; a failed backup removes nothing.
-- **Secrets stay out of sight.** The token is stripped from logs, the panel and Discord reports, and the panel never shows or edits its own password.
-- **The panel is locked down.** It doesn't start without a password, listens on `127.0.0.1` by default, and only redirects within itself.
+- **Secrets stay out of sight.** The token is stripped from logs, the panel and Discord reports, and only ever sent to `GITEA_URL`'s own host. The panel never shows or edits its own password, and it can only write the documented settings, never arbitrary variables.
+- **The panel is locked down.** It doesn't start without a password, listens on `127.0.0.1` by default, refuses form posts from other sites, can't be framed, sends a strict Content-Security-Policy, and its sign-in expires after 12 hours.
+- **Archives can't be used to read the server.** Symlinks in a repository are archived as links, never followed, and repository names that would reach outside the backup folder are refused.
+- **It runs unprivileged,** as uid 1000 inside the container, with pinned dependencies that CI checks for known vulnerabilities.
 
 Found a problem? See [SECURITY.md](SECURITY.md).
 
@@ -156,7 +161,7 @@ Teacaddy itself only talks to your Gitea, and to the Discord webhook and health 
 
 - Archives are file snapshots of the default branch. Git history is in the `_repo` clone, which follows the server: a force-push there rewrites it here too.
 - Repositories are backed up one at a time. A first run over many large LFS repositories can take hours.
-- The panel has one shared password and no user accounts. Keep it private, or put it behind your own HTTPS proxy.
+- The panel has one shared password and no user accounts. Keep it private, or put it behind your own HTTPS proxy. A proxy must pass the original `Host` header (`proxy_set_header Host $host;` in nginx), or the panel refuses its form posts as cross-site.
 
 ## Contributing
 

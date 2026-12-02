@@ -5,6 +5,7 @@ JOB = "repos-backup-daily"
 
 @pytest.fixture
 def app(tmp_path, monkeypatch):
+    monkeypatch.setattr("web.app.LOGIN_FAIL_DELAY", 0)
     monkeypatch.setenv("UI_PASSWORD", "letmein")
     monkeypatch.setenv("OVERRIDES_CONFIG", str(tmp_path / "overrides.yaml"))
     monkeypatch.setenv("ENV_FILE", str(tmp_path / ".env"))
@@ -161,15 +162,15 @@ def test_env_page_never_renders_panel_password(auth_client, monkeypatch):
 def test_env_save_ignores_panel_credentials(auth_client, tmp_path, monkeypatch):
     """A crafted POST must not be able to rewrite the panel's own password."""
     env_file = tmp_path / ".env"
-    env_file.write_text("DB_HOST=localhost\n", encoding="utf-8")
+    env_file.write_text("GITEA_URL=https://old.example\n", encoding="utf-8")
     monkeypatch.setattr("web.app.ENV_FILE", str(env_file))
 
-    auth_client.post("/env", data={"env_UI_PASSWORD": "pwned", "env_DB_HOST": "10.0.0.1"})
+    auth_client.post("/env", data={"env_UI_PASSWORD": "pwned", "env_GITEA_URL": "https://git.example"})
 
     text = env_file.read_text(encoding="utf-8")
     assert "UI_PASSWORD" not in text
     assert "pwned" not in text
-    assert "DB_HOST=10.0.0.1" in text
+    assert "GITEA_URL=https://git.example" in text
 
 
 def test_job_detail_marks_placeholder_log(auth_client):

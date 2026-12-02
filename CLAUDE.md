@@ -55,7 +55,7 @@ and never shown or edited by the panel.
 
 - `ci.yml` runs pytest; `image.yml` builds amd64 + arm64 images: `:edge` from
   main, `:X.Y.Z`, `:X.Y` and `:latest` from `v*` tags.
-- `deploy.yml` is the maintainer's own optional deploy (Tailscale + SSH +
+- The `deploy` job in `image.yml` is the maintainer's own optional deploy (Tailscale + SSH +
   `docker compose pull`), off unless the repo variable `DEPLOY_ENABLED` is
   `true`. Never put host names or paths in the repo; they live in Actions
   variables and secrets.

@@ -9,7 +9,7 @@ RUN set -eux; \
     apt-get update -o Acquire::Retries=5; \
     apt-get install -y --no-install-recommends \
         git git-lfs tini; \
-    git lfs install; \
+    git lfs install --system; \
     rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
@@ -19,12 +19,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# Pre-create the runtime state directory used by shared/last_run.py so the first
-# job-run write doesn't race with mkdir under concurrent jobs.
-RUN mkdir -p /app/state
-
-# Config volume for the UI-owned .env (see README: compose prerequisites).
-RUN mkdir -p /app/config
+# Run as an unprivileged user. The folders it writes are created here so a fresh
+# volume inherits the right owner; bind-mounted host folders must be writable by
+# uid 1000 (see compose.yml).
+RUN useradd --uid 1000 --create-home --shell /usr/sbin/nologin teacaddy \
+ && mkdir -p /app/state /app/config /app/logs /backups/repositories \
+ && chown -R teacaddy:teacaddy /app/state /app/config /app/logs /backups
+USER teacaddy
 
 EXPOSE 8080
 
