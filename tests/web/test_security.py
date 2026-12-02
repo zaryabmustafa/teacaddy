@@ -33,12 +33,26 @@ def test_same_origin_posts_still_work(auth_client):
     assert resp.status_code == 302
 
 
+def test_browser_sign_in_through_a_published_port(client):
+    """What a browser sends when the panel is published as host:8592 -> container:8080.
+
+    Regression: with Referrer-Policy no-referrer the browser sent Origin: null on
+    this form post and sign-in was refused (403).
+    """
+    page = client.get("/login", base_url="http://192.168.2.101:8592")
+    assert page.headers["Referrer-Policy"] != "no-referrer"
+    resp = client.post("/login", data={"password": "letmein"}, base_url="http://192.168.2.101:8592",
+                       headers={"Origin": "http://192.168.2.101:8592",
+                                "Referer": "http://192.168.2.101:8592/login?next=/"})
+    assert resp.status_code == 302
+
+
 def test_security_headers_on_every_response(client):
     for resp in (client.get("/login"), client.get("/")):
         assert "frame-ancestors 'none'" in resp.headers["Content-Security-Policy"]
         assert resp.headers["X-Frame-Options"] == "DENY"
         assert resp.headers["X-Content-Type-Options"] == "nosniff"
-        assert resp.headers["Referrer-Policy"] == "no-referrer"
+        assert resp.headers["Referrer-Policy"] == "same-origin"
 
 
 def test_env_page_only_writes_documented_settings(auth_client, tmp_path, monkeypatch):

@@ -34,7 +34,9 @@ SECURITY_HEADERS = {
     "Content-Security-Policy": CSP,
     "X-Frame-Options": "DENY",
     "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
+    # same-origin, not no-referrer: under no-referrer browsers send
+    # "Origin: null" even on our own form posts, which the CSRF check refuses.
+    "Referrer-Policy": "same-origin",
 }
 
 
