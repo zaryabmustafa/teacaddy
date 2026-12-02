@@ -86,6 +86,8 @@ The panel listens on `127.0.0.1` only. To open it from another computer, use an 
 
 Archives land in `./backups/` next to `compose.yml`; run history and logs are in `./state/` and `./logs/`.
 
+The image has a Docker health check: the container reports *healthy* while its scheduler is running with the backup job on it (`GET /healthz`, no sign-in needed). A failed backup doesn't make it unhealthy; the panel and the Discord report show those.
+
 ### Settings
 
 All settings live in `config/.env`. The panel's **Environment** page shows and edits them (secrets masked); changes apply after a container restart.

@@ -29,6 +29,11 @@ USER teacaddy
 
 EXPOSE 8080
 
+# Healthy while the scheduler runs with the backup job registered (GET /healthz).
+# Without UI_PASSWORD the panel, and so the endpoint, is off: then a live
+# process is the only signal there is.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3   CMD ["python", "-c", "import os, sys, urllib.request as r; sys.exit(0) if not os.environ.get('UI_PASSWORD') else r.urlopen('http://127.0.0.1:%s/healthz' % os.environ.get('UI_PORT', '8080'), timeout=4)"]
+
 # tini as PID 1 reaps orphaned git helpers (git-remote-https, git-lfs) that
 # Python would otherwise leave behind as zombies.
 ENTRYPOINT ["/usr/bin/tini", "--"]

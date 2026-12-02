@@ -192,6 +192,18 @@ def create_app(scheduler=None) -> Flask:
         rows = repo_rows(load_summary())
         return {"failed_count": sum(1 for r in rows if r["status"] == "err")}
 
+    @app.get("/healthz")
+    def healthz():
+        """For Docker's HEALTHCHECK: is the scheduler alive with the job on it?
+
+        Unauthenticated on purpose and says nothing about the repositories. A
+        failed backup is not an unhealthy service; the panel and Discord report it.
+        """
+        name = load_job()["name"]
+        if scheduler is not None and not (scheduler.running and scheduler.get_job(name)):
+            return jsonify({"status": "unhealthy", "scheduler": "stopped"}), 503
+        return jsonify({"status": "ok"})
+
     @app.route("/login", methods=["GET", "POST"])
     def login():
         if request.method == "POST":
