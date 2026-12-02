@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Schedule · Teacaddy{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Schedule</h1><p>{{ job.display_name }} (<code>{{ job.name }}</code>). Times are UTC.</p></div></div>
+<div class="head"><div><h1>Schedule</h1><p>{{ job.display_name }} (<code>{{ job.name }}</code>). Times are {{ tz_label() }}.</p></div></div>
 <div class="cols">
   <form class="panel" method="post" action="{{ url_for('set_schedule') }}">
     <input type="hidden" name="next" value="{{ url_for('schedule_page') }}">
     <h2>When it runs</h2>
-    <label class="lb" for="cron">Cron expression</label>
+    <label class="lb" for="cron">Cron expression, in {{ tz_label() }}</label>
     <input class="text" id="cron" name="schedule" value="{{ job.schedule }}" spellcheck="false" autocomplete="off">
     <p class="hint">Five fields: minute hour day month weekday.{% if job.overridden %} Default is <code>{{ job.default_schedule }}</code>.{% endif %}</p>
     <div><button class="btn pri" type="submit">Save schedule</button></div>
   </form>
   <div class="panel">
     <h2>Next five runs</h2>
-    {% if fires %}<ul class="fires">{% for f in fires %}<li>{{ f.strftime('%Y-%m-%d %H:%M') }}</li>{% endfor %}</ul>
+    {% if fires %}<ul class="fires">{% for f in fires %}<li><time datetime="{{ f.isoformat() }}">{{ f|stamp }}</time></li>{% endfor %}</ul>
     {% else %}<p class="hint">None while nightly backups are paused.</p>{% endif %}
   </div>
   <form class="panel" method="post" action="{{ url_for('toggle_job') }}">

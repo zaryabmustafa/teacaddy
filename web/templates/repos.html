@@ -26,7 +26,7 @@
 <div class="facts">
   <div><div class="k">Last run</div>
     {% if last %}{% set s = last.started_at|ts %}{% set e = last.finished_at|ts %}
-    <div class="v"><time datetime="{{ last.started_at }}">{{ s.strftime('%H:%M') }}{% if e %} → {{ e.strftime('%H:%M') }}{% endif %}</time> <small>{{ s.strftime('%b ') ~ s.day }} · {{ last|duration }} · {{ last.trigger }}</small></div>
+    <div class="v"><time datetime="{{ last.started_at }}">{{ last.started_at|clock }}{% if e %} → {{ last.finished_at|clock }}{% endif %}</time> <small>{{ last.started_at|day }} · {{ last|duration }} · {{ last.trigger }}</small></div>
     {% else %}<div class="v">—<small>No runs recorded yet</small></div>{% endif %}
   </div>
   <div><div class="k">Result</div>
@@ -39,13 +39,13 @@
   </div>
   <div><div class="k">Next run</div>
     {% if not job.enabled %}<div class="v">Paused <small>Run backup now still works</small></div>
-    {% elif next_fire %}<div class="v"><time>{{ next_fire.strftime('%H:%M') }}</time> <small>{{ next_fire.strftime('%b ') ~ next_fire.day }} · UTC</small></div>
+    {% elif next_fire %}<div class="v"><time datetime="{{ next_fire.isoformat() }}">{{ next_fire|clock }}</time> <small>{{ next_fire|day }} · {{ tz_label() }}</small></div>
     {% else %}<div class="v">—</div>{% endif %}
   </div>
   <div><div class="k">Last 90 runs</div>
     {% set bad = nights|selectattr('status', 'equalto', 'error')|list %}
-    <div class="nights" role="img" aria-label="{{ nights|length }} of the last 90 runs recorded, {{ bad|length }} ended in an error">{% for _ in range(90 - nights|length) %}<i class="n"></i>{% endfor %}{% for r in nights %}<i class="{{ 'f' if r.status == 'error' }}" title="{{ r.started_at[:16]|replace('T', ' ') }} {{ r.status }}"></i>{% endfor %}</div>
-    {% if nights %}<div class="nights-legend"><span>{{ nights[0].started_at[5:10] }}</span><span>{{ bad|length }} run error{{ "" if bad|length == 1 else "s" }}</span><span>{{ nights[-1].started_at[5:10] }}</span></div>{% endif %}
+    <div class="nights" role="img" aria-label="{{ nights|length }} of the last 90 runs recorded, {{ bad|length }} ended in an error">{% for _ in range(90 - nights|length) %}<i class="n"></i>{% endfor %}{% for r in nights %}<i class="{{ 'f' if r.status == 'error' }}" title="{{ r.started_at|stamp }} {{ r.status }}"></i>{% endfor %}</div>
+    {% if nights %}<div class="nights-legend"><span>{{ nights[0].started_at|day }}</span><span>{{ bad|length }} run error{{ "" if bad|length == 1 else "s" }}</span><span>{{ nights[-1].started_at|day }}</span></div>{% endif %}
   </div>
 </div>
 
@@ -82,7 +82,7 @@
 <nav class="pager" id="pager" aria-label="Repository pages"></nav>
 <script type="application/json" id="repoData">{{ {'rows': rows, 'retention': retention}|tojson }}</script>
 {% else %}
-<div class="blank"><b>No backup summary yet</b><span>The rack fills in after the next backup run writes it. Run a backup now, or wait for {{ next_fire.strftime('%H:%M') if next_fire else 'the schedule' }}.</span></div>
+<div class="blank"><b>No backup summary yet</b><span>The rack fills in after the next backup run writes it. Run a backup now, or wait for {{ (next_fire|clock ~ ' ' ~ tz_label()) if next_fire else 'the schedule' }}.</span></div>
 {% endif %}
 
 <aside class="drawer" id="drawer" role="dialog" aria-labelledby="dName" inert>

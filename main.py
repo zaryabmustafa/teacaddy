@@ -7,7 +7,7 @@ from apscheduler.triggers.cron import CronTrigger
 
 from shared.last_run import prune_old_files, record_run
 from shared.run_log import capture_run_log
-from web.config import load_job
+from web.config import load_job, local_tz
 
 
 def _now_iso() -> str:
@@ -53,7 +53,7 @@ def _build_scheduler() -> BackgroundScheduler:
     import backup
 
     job = load_job()
-    scheduler = BackgroundScheduler()
+    scheduler = BackgroundScheduler(timezone=local_tz())
     scheduler.add_job(
         record_wrapper(job["name"], backup.main),
         CronTrigger.from_crontab(job["schedule"]),

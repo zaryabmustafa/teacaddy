@@ -100,10 +100,11 @@ All settings live in `config/.env`. The panel's **Environment** page shows and e
 | `KEEP_ARCHIVES` | `5` | Archives kept per repository, newest first |
 | `DISCORD_WEBHOOK_URL` | | Posts a report after each run |
 | `HC_REPOS_URL` | | A URL pinged after each run, e.g. a [healthchecks.io](https://healthchecks.io) check |
+| `TZ` | `UTC` | Time zone (e.g. `Asia/Karachi`) for the schedule and every time the panel shows, in 12-hour format. Set it in `compose.yml` |
 | `UI_PASSWORD` | | The panel's password. Without it the panel doesn't start; backups still run |
 | `UI_SECRET_KEY` | random | Signs sign-in cookies. Set it, or everyone is signed out on restart |
 
-The schedule (a cron expression, in the container's time zone: UTC unless you set `TZ`) and pausing are set on the panel's **Schedule** page and kept in `config/overrides.yaml`, so an image update doesn't reset them.
+The schedule (a cron expression, in `TZ`) and pausing are set on the panel's **Schedule** page and kept in `config/overrides.yaml`, so an image update doesn't reset them.
 
 ## The panel
 

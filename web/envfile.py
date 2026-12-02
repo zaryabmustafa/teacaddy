@@ -110,12 +110,12 @@ def load_env(path: str) -> tuple[dict[str, str], bool]:
 def env_view(path: str) -> list[dict]:
     """Rows for the environment page: file value, live value, mask, pending."""
     file_values, _ = load_env(path)
-    keys = sorted(set(file_values) | set(os.environ))
+    others = sorted((set(file_values) | set(os.environ)) - set(EDITABLE))
     rows = []
-    for key in keys:
+    for key in [*EDITABLE, *others]:
         if key in NEVER_SHOWN:
             continue
-        if key not in file_values and not _is_app_key(key):
+        if key not in file_values and key not in EDITABLE and not _is_app_key(key):
             continue
         file_value = file_values.get(key, "")
         live_value = os.environ.get(key, "")
