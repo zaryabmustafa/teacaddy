@@ -5,7 +5,7 @@ import json
 import os
 import secrets
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from flask import (Flask, abort, current_app, flash, jsonify, redirect,
 
 from shared import last_run
 from shared.last_run import active_run, list_runs, read_run_log
-from web.config import load_job, next_fires, save_override, validate_cron
+from web.config import load_job, local_tz, next_fires, save_override, validate_cron
 from web.envfile import EDITABLE, env_view, load_env, save_env
 from web.runner import JobRunner
 
@@ -129,7 +129,7 @@ def repo_rows(summary: dict | None) -> list[dict]:
             archives.append({
                 "name": a["name"], "size": int(a.get("size") or 0),
                 "label": when.strftime("%m-%d"),
-                "when": when.strftime("%b %d %H:%M"),
+                "when": f"{when:%b} {when.day}, {when.hour % 12 or 12}:{when.minute:02d} {'AM' if when.hour < 12 else 'PM'}",
                 "sort": when.isoformat(),
             })
         latest = archives[0] if archives else None
@@ -143,6 +143,62 @@ def repo_rows(summary: dict | None) -> list[dict]:
             "size": latest["size"] if latest else 0,
         })
     return rows
+
+
+def gitea_status(summary: dict | None) -> dict:
+    """What the rail says about the Gitea connection.
+
+    Read from the live process environment (what the running job uses), and
+    from the last run: a finished summary means the API answered; a last run
+    that failed before writing one means it didn't.
+    """
+    url = os.environ.get("GITEA_URL", "").rstrip("/")
+    if not url or not os.environ.get("GITEA_TOKEN"):
+        return {"state": "unset", "word": "Not set up", "url": "", "host": ""}
+    host = urlsplit(url).netloc.rsplit("@", 1)[-1] or url
+    runs = list_runs(load_job()["name"])
+    last = runs[0] if runs else None
+    if last and last["status"] == "error":
+        return {"state": "err", "word": "Unreachable", "url": url, "host": host,
+                "note": last.get("error") or ""}
+    if summary is not None:
+        return {"state": "ok", "word": "Connected", "url": url, "host": host,
+                "note": f"{len(summary.get('repos', []))} repositories"}
+    return {"state": "wait", "word": "Not checked", "url": url, "host": host,
+            "note": "Checked at the next run"}
+
+
+def _local(value):
+    """A datetime (or ISO string) in the display zone. Naive means UTC."""
+    dt = _parse_ts(value) if isinstance(value, str) else value
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(local_tz())
+
+
+def clock(value) -> str:
+    """12-hour time, e.g. "8:05 PM"."""
+    dt = _local(value)
+    return f"{dt.hour % 12 or 12}:{dt.minute:02d} {'AM' if dt.hour < 12 else 'PM'}" if dt else ""
+
+
+def day(value) -> str:
+    """Short date, e.g. "Dec 2"."""
+    dt = _local(value)
+    return f"{dt:%b} {dt.day}" if dt else ""
+
+
+def stamp(value) -> str:
+    """Date and time, e.g. "Dec 2, 8:05 PM"."""
+    return f"{day(value)}, {clock(value)}" if _local(value) else ""
+
+
+def tz_label() -> str:
+    """The zone's abbreviation (PKT), or its name when it has none."""
+    name = datetime.now(local_tz()).tzname() or "UTC"
+    return name if name.isalpha() else str(local_tz())
 
 
 def _fmt_bytes(n: float) -> str:
@@ -175,6 +231,8 @@ def create_app(scheduler=None) -> Flask:
     app.jinja_env.filters["bytes"] = _fmt_bytes
     app.jinja_env.filters["duration"] = _duration
     app.jinja_env.filters["ts"] = _parse_ts
+    app.jinja_env.filters.update(clock=clock, day=day, stamp=stamp)
+    app.jinja_env.globals["tz_label"] = tz_label
 
     @app.before_request
     def refuse_cross_site_posts():
@@ -191,8 +249,14 @@ def create_app(scheduler=None) -> Flask:
     def rail_context():
         if not session.get("authed"):
             return {}
-        rows = repo_rows(load_summary())
-        return {"failed_count": sum(1 for r in rows if r["status"] == "err")}
+        summary = load_summary()
+        rows = repo_rows(summary)
+        return {
+            "failed_count": sum(1 for r in rows if r["status"] == "err"),
+            "gitea": gitea_status(summary),
+            "version": os.environ.get("TEACADDY_VERSION", "dev"),
+            "backup_dir": os.environ.get("BACKUP_DIR", "/backups/repositories"),
+        }
 
     @app.get("/healthz")
     def healthz():

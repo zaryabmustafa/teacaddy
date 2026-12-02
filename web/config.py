@@ -10,12 +10,24 @@ from datetime import datetime, timedelta, timezone
 
 import yaml
 from apscheduler.triggers.cron import CronTrigger
+from zoneinfo import ZoneInfo
 
 # External tools read state/<JOB_NAME>/*.json: never rename.
 JOB_NAME = "repos-backup-daily"
 DISPLAY_NAME = "Nightly backup"
 DEFAULT_SCHEDULE = "0 1 * * *"
 OVERRIDES_PATH = os.environ.get("OVERRIDES_CONFIG", "configs/overrides.yaml")
+
+
+def local_tz():
+    """The zone schedules run in and times are shown in: TZ, else UTC.
+
+    An unknown TZ falls back to UTC rather than stopping the service.
+    """
+    try:
+        return ZoneInfo(os.environ.get("TZ", "").strip() or "UTC")
+    except Exception:
+        return timezone.utc
 
 
 def _read_overrides(path: str) -> dict:
@@ -75,8 +87,9 @@ def next_fires(expr: str, count: int = 5, now: datetime = None) -> list[datetime
     """
     if not validate_cron(expr)[0]:
         return []
-    trigger = CronTrigger.from_crontab(expr.strip(), timezone=timezone.utc)
-    current = now or datetime.now(timezone.utc)
+    tz = local_tz()
+    trigger = CronTrigger.from_crontab(expr.strip(), timezone=tz)
+    current = now or datetime.now(tz)
     out: list[datetime] = []
     previous = None
     for _ in range(count):

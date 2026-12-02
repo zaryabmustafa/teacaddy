@@ -28,6 +28,8 @@ services:
       # Schedule and pause state set from the panel. On the config volume so an
       # image update does not reset them.
       OVERRIDES_CONFIG: /app/config/overrides.yaml
+      # Time zone for the schedule and every time the panel shows (12-hour).
+      TZ: UTC
 
     volumes:
       - ./config:/app/config                  # .env and panel overrides

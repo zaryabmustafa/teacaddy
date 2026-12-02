@@ -19,6 +19,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# Shown in the panel's rail; set by CI from the tag (or "edge" from main).
+ARG VERSION=dev
+ENV TEACADDY_VERSION=$VERSION
+
 # Run as an unprivileged user. The folders it writes are created here so a fresh
 # volume inherits the right owner; bind-mounted host folders must be writable by
 # uid 1000 (see compose.yml).

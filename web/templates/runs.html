@@ -7,7 +7,7 @@
     {% for run in runs %}
     {% set s = run.started_at|ts %}
     <a class="run" href="{{ url_for('runs_page', run=run.started_at) }}" aria-current="{{ 'true' if run.started_at == selected else 'false' }}">
-      <b class="mono" style="font-weight:500">{{ s.strftime('%b ') ~ s.day ~ s.strftime(' %H:%M') if s else run.started_at }}</b>
+      <b class="mono" style="font-weight:500">{{ run.started_at|stamp if s else run.started_at }}</b>
       {% if run.status == 'success' %}<span class="st ok"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>Success</span>
       {% else %}<span class="st err"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Failed</span>{% endif %}
       <small>{{ run.trigger|capitalize }}{% if run|duration %} · {{ run|duration }}{% endif %}</small>
@@ -18,7 +18,7 @@
   </div>
   <div class="log">
     <div class="logbar">
-      <b>{% if selected_run %}{{ selected_run.started_at[:16]|replace('T', ' ') }} · {{ selected_run.trigger }} · {{ 'failed' if selected_run.status == 'error' else 'success' }}{% elif running %}Running now{% else %}Log{% endif %}</b>
+      <b>{% if selected_run %}{{ selected_run.started_at|stamp }} · {{ selected_run.trigger }} · {{ 'failed' if selected_run.status == 'error' else 'success' }}{% elif running %}Running now{% else %}Log{% endif %}</b>
       <div class="sp"></div>
       <input id="logSearch" placeholder="Filter lines" aria-label="Filter log lines">
     </div>
