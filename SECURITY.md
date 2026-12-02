@@ -22,5 +22,5 @@ Only the [latest release](https://github.com/zaryabmustafa/teacaddy/releases/lat
 - **Paths.** Run log paths come from request values and are confined to the job's own state folder. A way to read other files is in scope.
 - **Redirects.** After sign-in and form posts, Teacaddy only redirects to paths on its own site. An open redirect is in scope.
 - **The page.** Log lines and repository data are untrusted text and are never rendered as markup. Script injection through them is in scope.
-- **The browser.** Every response sets a Content-Security-Policy (this origin plus Google Fonts, no framing), `X-Frame-Options: DENY`, `nosniff` and `no-referrer`.
+- **The browser.** Every response sets a Content-Security-Policy (this origin plus Google Fonts, no framing), `X-Frame-Options: DENY`, `nosniff` and `Referrer-Policy: same-origin`.
 - **The container.** It runs as uid 1000, and `compose.yml` publishes the panel on `127.0.0.1` only.

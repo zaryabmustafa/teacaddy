@@ -87,9 +87,10 @@ if __name__ == "__main__":
         app = create_app(scheduler)
         bind = os.environ.get("UI_BIND", "127.0.0.1")
         port = int(os.environ.get("UI_PORT", "8080"))
-        # ponytail: Flask's dev server is fine for one internal user.
-        # Swap to waitress if it ever needs more.
+        from waitress import serve
+
+        logging.getLogger("main").info("Panel listening on %s:%s", bind, port)
         try:
-            app.run(host=bind, port=port, threaded=True, use_reloader=False)
+            serve(app, host=bind, port=port, threads=8, ident=None)
         finally:
             scheduler.shutdown()
