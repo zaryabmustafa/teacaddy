@@ -70,6 +70,32 @@ def run_log_path(job_name: str, started_at: str) -> str:
     return candidate
 
 
+# The root level is shared by every run in flight. Only the first capture to
+# start lowers it and only the last to finish restores it; otherwise one run
+# ending restores WARNING while another is still writing INFO lines.
+_level_lock = threading.Lock()
+_active = 0
+_saved_level = logging.NOTSET
+
+
+def _lower_root_level(root) -> None:
+    global _active, _saved_level
+    with _level_lock:
+        if _active == 0:
+            _saved_level = root.level
+            if root.level > logging.INFO or root.level == logging.NOTSET:
+                root.setLevel(logging.INFO)
+        _active += 1
+
+
+def _restore_root_level(root) -> None:
+    global _active
+    with _level_lock:
+        _active -= 1
+        if _active == 0:
+            root.setLevel(_saved_level)
+
+
 @contextlib.contextmanager
 def capture_run_log(job_name: str, started_at: str):
     """Capture this thread's log records to the run's .log for the duration.
@@ -84,7 +110,7 @@ def capture_run_log(job_name: str, started_at: str):
     root = logging.getLogger()
     handler = None
     attached = False
-    previous_level = root.level
+    lowered = False
     try:
         path = run_log_path(job_name, started_at)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -94,8 +120,8 @@ def capture_run_log(job_name: str, started_at: str):
         handler.addFilter(_ThreadFilter(threading.get_ident()))
         root.addHandler(handler)
         attached = True
-        if root.level > logging.INFO or root.level == logging.NOTSET:
-            root.setLevel(logging.INFO)
+        _lower_root_level(root)
+        lowered = True
     except Exception:
         pass
     try:
@@ -113,7 +139,8 @@ def capture_run_log(job_name: str, started_at: str):
                 handler.close()
             except Exception:
                 pass
-        try:
-            root.setLevel(previous_level)
-        except Exception:
-            pass
+        if lowered:
+            try:
+                _restore_root_level(root)
+            except Exception:
+                pass
